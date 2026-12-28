@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TokScope — Analyse d'activité TikTok</title>
+  <style>
+    :root {
+      --bg: #08080e;
+      --bg-elev: #12121d;
+      --bg-card: #161624;
+      --bg-soft: #1d1d2e;
+      --cyan: #00f2ea;
+      --coral: #fe2c55;
+      --coral-dark: #d91c42;
+      --text: #f4f5fa;
+      --text-muted: #989ab0;
+      --text-dim: #686a82;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.42);
+      --shadow-coral: 0 10px 26px rgba(254, 44, 85, 0.32);
+      --radius: 22px;
+      --pill: 999px;
+      --green: #22c55e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #040407;
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.48;
+    }
+
+    .app-shell {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 4%, rgba(0, 242, 234, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(254, 44, 85, 0.14), transparent 38%),
+        var(--bg);
+      position: relative;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.7);
+      overflow-x: hidden;
+    }
+
+    .screen {
+      display: none;
+      padding: 16px 16px 132px;
+      animation: fadeUp 0.26s ease;
+    }
+    .screen.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Brand Mark */
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: #0c0c14;
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      box-shadow: -2px -2px 0 rgba(0, 242, 234, 0.45), 2px 2px 0 rgba(254, 44, 85, 0.5);
+    }
+    .brand-mark.lg { width: 62px; height: 62px; border-radius: 18px; }
+
+    /* Top Bar */
+    .top-bar {
+      position: sticky;
+      top: 10px;
+      z-index: 40;
+      background: rgba(18, 18, 29, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+    }
+    .brand-title .c-cyan { color: var(--cyan); }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+
+    .btn-mini {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-soft);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-mini.coral {
+      background: linear-gradient(135deg, var(--coral), #ff4d72);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-soft);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Typography & Badges */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--pill);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(0, 242, 234, 0.1);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 242, 234, 0.28);
+    }
+    .tag.coral {
+      background: rgba(254, 44, 85, 0.14);
+      color: #ff6b89;
+      border-color: rgba(254, 44, 85, 0.35);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+
+    .btn-cta {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 16px 20px;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, var(--coral) 0%, #ff476c 100%);
+      box-shadow: var(--shadow-coral);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn-cta:active:not(:disabled) { transform: scale(0.98); }
+    .btn-cta:disabled {
+      background: #3a232d;
+      color: #8b6a76;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--bg-soft);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .text-center { text-align: center; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .mt-24 { margin-top: 24px; }
+    .mb-12 { margin-bottom: 12px; }
+    .mb-16 { margin-bottom: 16px; }
+
+    /* Hero */
+    .hero-h1 {
+      font-size: 34px;
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      text-align: center;
+      margin: 14px 0 14px;
+    }
+    .hero-grad {
+      background: linear-gradient(90deg, var(--cyan), #ffffff 48%, var(--coral));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .mode-card {
+      border-radius: 20px;
+      padding: 17px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      margin-bottom: 12px;
+      transition: transform 0.14s ease, border-color 0.2s ease;
+    }
+    .mode-card:active { transform: scale(0.985); }
+    .mode-card.primary {
+      background: linear-gradient(135deg, rgba(254, 44, 85, 0.22), rgba(254, 44, 85, 0.08));
+      border: 1px solid rgba(254, 44, 85, 0.45);
+    }
+    .mode-card.secondary {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+    }
+    .mode-ico {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .mode-card.primary .mode-ico { background: var(--coral); color: #fff; }
+    .mode-card.secondary .mode-ico { background: rgba(0, 242, 234, 0.14); color: var(--cyan); }
+
+    /* Feature Grid */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .feat-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .feat-tile h4 { font-size: 14px; font-weight: 800; margin: 8px 0 4px; }
+    .feat-tile p { font-size: 12px; color: var(--text-muted); line-height: 1.35; }
+
+    /* Tabs */
+    .tab-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin: 14px 0;
+      scrollbar-width: none;
+    }
+    .tab-row::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--cyan);
+      color: #06060b;
+      border-color: transparent;
+    }
+
+    /* FAQ */
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 9px;
+      overflow: hidden;
+    }
+    .faq-item.open { border-color: rgba(0, 242, 234, 0.35); }
+    .faq-q {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .faq-a {
+      display: none;
+      padding: 0 16px 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .faq-item.open .faq-a { display: block; }
+
+    /* Input */
+    .input-field {
+      background: var(--bg-elev);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0 12px;
+    }
+    .input-field:focus-within { border-color: var(--cyan); }
+    .input-field input {
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+      width: 100%;
+    }
+
+    .err-banner {
+      display: none;
+      background: rgba(254, 44, 85, 0.14);
+      border: 1px solid rgba(254, 44, 85, 0.45);
+      color: #ff8aa1;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .err-banner.visible { display: block; }
+
+    /* TikTok Profile Confirm Card */
+    .tt-profile-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 22px 18px;
+      text-align: center;
+      margin: 18px 0 16px;
+    }
+    .tt-avatar-wrap {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--cyan), var(--coral));
+    }
+    .tt-avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--bg-card);
+      background: var(--bg-soft);
+      display: block;
+    }
+    .tt-verified {
+      display: none;
+      width: 16px;
+      height: 16px;
+      color: #20d5ec;
+      vertical-align: middle;
+    }
+    .tt-verified.visible { display: inline-block; }
+
+    .tt-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 16px 0;
+      padding: 12px 6px;
+      background: var(--bg-elev);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+    .tt-stats-row strong { display: block; font-size: 18px; font-weight: 900; }
+    .tt-stats-row span { font-size: 11.5px; color: var(--text-muted); }
+
+    /* Preparation */
+    .progress-track {
+      height: 8px;
+      background: var(--bg-soft);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 8px 0 18px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--coral));
+      transition: width 0.2s linear;
+    }
+    .scan-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      margin-bottom: 9px;
+      color: var(--text-dim);
+      font-size: 13.5px;
+      transition: all 0.25s ease;
+    }
+    .scan-step.active {
+      border-color: rgba(0, 242, 234, 0.5);
+      background: rgba(0, 242, 234, 0.08);
+      color: var(--text);
+    }
+    .scan-step.done {
+      border-color: rgba(34, 197, 94, 0.4);
+      background: rgba(34, 197, 94, 0.08);
+      color: var(--text);
+    }
+    .scan-step .st-check { margin-left: auto; font-weight: 900; color: var(--green); opacity: 0; }
+    .scan-step.done .st-check { opacity: 1; }
+
+    /* Locked Report */
+    .report-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .report-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .lock-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(254, 44, 85, 0.14);
+      border: 1px solid rgba(254, 44, 85, 0.35);
+      color: #ff7a94;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .blur-box {
+      filter: blur(6px);
+      user-select: none;
+      pointer-events: none;
+    }
+    .gauge-ring {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: conic-gradient(var(--coral) 0% 71%, var(--cyan) 71% 84%, #262638 84% 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .gauge-inner {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    /* Payment */
+    .pay-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .pay-box {
+      border-radius: 18px;
+      padding: 15px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .pay-box.bonus {
+      background: linear-gradient(160deg, rgba(0, 242, 234, 0.1), rgba(254, 44, 85, 0.08));
+      border-color: rgba(0, 242, 234, 0.32);
+    }
+    .pay-box ul { list-style: none; margin-top: 10px; }
+    .pay-box li { margin-bottom: 8px; display: flex; gap: 6px; line-height: 1.3; }
+
+    .cgv-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .cgv-label input { width: 18px; height: 18px; accent-color: var(--coral); margin-top: 2px; flex-shrink: 0; }
+
+    /* Floating Bottom */
+    .dock-wrap {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 406px;
+      z-index: 60;
+    }
+    .dock-bar {
+      background: rgba(18, 18, 29, 0.94);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 8px;
+      display: flex;
+      gap: 8px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+    .spinner {
+      width: 17px;
+      height: 17px;
+      border: 2.5px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ==================== ÉCRAN 0 : LANDING ==================== -->
+    <section id="screen-landing" class="screen active">
+      <header class="top-bar">
+        <div class="brand-title" onclick="goScreen('landing')">
+          <span class="brand-mark">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M14 4v10.2a3.8 3.8 0 1 1-2.8-3.66V7.5" stroke="#00f2ea" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M14 4c.8 2.4 2.7 3.8 5 4" stroke="#fe2c55" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>Tok<span class="c-cyan">Scope</span></span>
+        </div>
+        <div class="top-actions">
+          <button class="btn-mini" onclick="goScreen('login')">Accès</button>
+          <button class="btn-mini coral" onclick="startFlow('partner')">Scanner</button>
+        </div>
+      </header>
+
+      <div class="text-center">
+        <span class="tag">RADAR D'ACTIVITÉ TIKTOK</span>
+      </div>
+
+      <h1 class="hero-h1">
+        Décrypte l'activité TikTok de <span id="hero-target" class="hero-grad">ton/ta partenaire</span>.
+      </h1>
+      <p class="text-center" style="font-size:14.5px;color:var(--text-muted);margin-bottom:20px;padding:0 6px;">
+        Reposts discrets, horaires de connexion, interactions répétées et visiteurs de profil — sans jamais prévenir le compte.
+      </p>
+
+      <div class="mode-card primary" onclick="startFlow('partner')">
+        <div class="mode-ico">🎯</div>
+        <div style="flex:1;">
+          <div style="font-weight:800;font-size:16px;">Analyser son compte TikTok</div>
+          <div style="font-size:12.5px;color:var(--text-muted);">Indice d'activité, comptes fréquents, lives nocturnes</div>
+        </div>
+        <span style="font-weight:900;color:var(--coral);">→</span>
+      </div>
+
+      <div class="mode-card secondary" onclick="startFlow('self')">
+        <div class="mode-ico">👁️</div>
+        <div style="flex:1;">
+          <div style="font-weight:800;font-size:16px;">Analyser mon propre TikTok</div>
+          <div style="font-size:12.5px;color:var(--text-muted);">Visiteurs récents, abonnés perdus, fans discrets</div>
+        </div>
+        <span style="font-weight:900;color:var(--cyan);">→</span>
+      </div>
+
+      <div class="text-center mt-12" style="font-size:12.5px;color:var(--text-muted);">
+        🔒 100 % discret &nbsp;·&nbsp; ⚡ Sans mot de passe &nbsp;·&nbsp; 📱 Compatible comptes privés
+      </div>
+
+      <!-- 4 Points clés -->
+      <div class="feat-grid mt-24">
+        <div class="feat-tile">
+          <span style="font-size:20px;">🔁</span>
+          <h4>Reposts & Favoris</h4>
+          <p>Repère les vidéos partagées ou enregistrées discrètement.</p>
+        </div>
+        <div class="feat-tile">
+          <span style="font-size:20px;">🌙</span>
+          <h4>Activité nocturne</h4>
+          <p>Créneaux de présence tardive et passages en Live.</p>
+        </div>
+        <div class="feat-tile">
+          <span style="font-size:20px;">🔥</span>
+          <h4>Comptes fréquents</h4>
+          <p>Les profils qui reviennent le plus dans ses interactions.</p>
+        </div>
+        <div class="feat-tile">
+          <span style="font-size:20px;">💬</span>
+          <h4>Coach IA inclus</h4>
+          <p>Des pistes neutres pour aborder le sujet sereinement.</p>
+        </div>
+      </div>
+
+      <!-- Aperçu interactif par onglets -->
+      <div class="mt-24">
+        <div class="text-center mb-12">
+          <span class="tag coral">APERÇU DU RAPPORT</span>
+          <h2 style="font-size:24px;font-weight:900;margin-top:8px;">Ce que TokScope relève</h2>
+        </div>
+
+        <div class="tab-row" id="tt-tabs">
+          <button class="tab-btn active" data-tab="indice">Indice</button>
+          <button class="tab-btn" data-tab="reposts">Reposts</button>
+          <button class="tab-btn" data-tab="lives">Lives & Nuit</button>
+          <button class="tab-btn" data-tab="visiteurs">Visiteurs</button>
+        </div>
+
+        <div id="tt-tab-content" class="card"></div>
+      </div>
+
+      <!-- FAQ -->
+      <div class="mt-24">
+        <h2 class="text-center mb-12" style="font-size:22px;font-weight:900;">Questions fréquentes</h2>
+        <div class="faq-item open">
+          <button class="faq-q">Le compte TikTok reçoit-il une alerte ? <span>⌄</span></button>
+          <div class="faq-a">Non. Aucune notification n'est envoyée et aucune connexion au compte n'est nécessaire.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">Faut-il le mot de passe TikTok ? <span>⌄</span></button>
+          <div class="faq-a">Jamais. Le simple identifiant @pseudo suffit pour lancer le relevé.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">Cela fonctionne-t-il sur un profil privé ? <span>⌄</span></button>
+          <div class="faq-a">Oui, les métadonnées publiques et les signaux déclarés permettent de générer le rapport complet.</div>
+        </div>
+      </div>
+
+      <footer class="text-center mt-24" style="padding:18px 8px;border-top:1px solid var(--border);font-size:11.5px;color:var(--text-dim);">
+        <div style="font-weight:900;font-size:18px;color:var(--text);margin-bottom:6px;">Tok<span style="color:var(--cyan);">Scope</span></div>
+        <p>© 2026 TokScope · Service indépendant non affilié à TikTok. Les rapports générés ont un caractère purement indicatif.</p>
+      </footer>
+    </section>
+
+    <!-- ==================== ÉCRAN 1 : CONNEXION ==================== -->
+    <section id="screen-login" class="screen">
+      <div style="padding-top:40px;text-align:center;">
+        <div class="brand-mark lg" style="margin:0 auto 18px;cursor:pointer;" onclick="goScreen('landing')">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+            <path d="M14 4v10.2a3.8 3.8 0 1 1-2.8-3.66V7.5" stroke="#00f2ea" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M14 4c.8 2.4 2.7 3.8 5 4" stroke="#fe2c55" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1 style="font-size:26px;font-weight:900;">Accède à tes analyses</h1>
+        <p style="font-size:14px;color:var(--text-muted);margin:8px 0 24px;">Connexion rapide par code email, sans mot de passe.</p>
+
+        <div class="card">
+          <button class="btn-ghost mb-12" onclick="startFlow('partner')">Continuer avec Google</button>
+          <div class="input-field" style="margin-top:8px;">
+            <input type="email" placeholder="ton-email@exemple.com" />
+          </div>
+          <button class="btn-cta" onclick="startFlow('partner')">Recevoir mon code d'accès</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ÉCRAN 2 : SAISIE PSEUDO TIKTOK ==================== -->
+    <section id="screen-username" class="screen">
+      <header class="top-bar">
+        <div class="brand-title" onclick="goScreen('landing')">
+          <span class="brand-mark">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M14 4v10.2a3.8 3.8 0 1 1-2.8-3.66V7.5" stroke="#00f2ea" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M14 4c.8 2.4 2.7 3.8 5 4" stroke="#fe2c55" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>Tok<span class="c-cyan">Scope</span></span>
+        </div>
+        <button class="btn-mini" onclick="goScreen('landing')">Fermer</button>
+      </header>
+
+      <div class="text-center">
+        <span id="username-tag" class="tag coral">COMPTE CIBLE</span>
+        <h1 id="username-title" style="font-size:27px;font-weight:900;margin:12px 0 8px;">Quel compte TikTok scanner ?</h1>
+        <p id="username-desc" style="font-size:14px;color:var(--text-muted);">
+          Saisis l'identifiant @TikTok exact pour relever les informations publiques du profil.
+        </p>
+      </div>
+
+      <div class="input-field">
+        <span style="color:var(--cyan);font-weight:900;font-size:18px;">@</span>
+        <input id="tt-username-input" type="text" autocomplete="off" autocapitalize="none" placeholder="ex: tiktok" />
+      </div>
+
+      <div id="tt-error" class="err-banner"></div>
+
+      <button id="btn-tt-scan" class="btn-cta" disabled onclick="fetchTikTokProfile()">Lancer la recherche</button>
+
+      <p class="text-center mt-16" style="font-size:12.5px;color:var(--text-dim);">🔒 Recherche silencieuse · aucune trace sur le compte.</p>
+      <p class="text-center mt-12">
+        <span id="switch-mode-link" style="font-size:13.5px;color:var(--cyan);font-weight:700;cursor:pointer;text-decoration:underline;" onclick="toggleFlowMode()">
+          Plutôt analyser mon propre profil TikTok
+        </span>
+      </p>
+    </section>
+
+    <!-- ==================== ÉCRAN 3 : CONFIRMATION PROFIL TIKTOK ==================== -->
+    <section id="screen-confirm" class="screen">
+      <header class="top-bar">
+        <div class="brand-title" onclick="goScreen('landing')">
+          <span class="brand-mark">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M14 4v10.2a3.8 3.8 0 1 1-2.8-3.66V7.5" stroke="#00f2ea" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M14 4c.8 2.4 2.7 3.8 5 4" stroke="#fe2c55" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>Tok<span class="c-cyan">Scope</span></span>
+        </div>
+        <button class="btn-mini" onclick="goScreen('username')">Changer</button>
+      </header>
+
+      <h1 class="text-center" style="font-size:25px;font-weight:900;">Confirme le profil TikTok</h1>
+      <p class="text-center" style="font-size:13.5px;color:var(--text-muted);margin-top:4px;">Vérifie la photo et les compteurs avant de générer le rapport.</p>
+
+      <div class="tt-profile-card">
+        <div class="tt-avatar-wrap">
+          <img id="cf-avatar" alt="Avatar TikTok" />
+        </div>
+        <div style="font-size:19px;font-weight:900;">
+          <span id="cf-nickname">Nom</span>
+          <svg id="cf-verified" class="tt-verified" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.4 3.4-.5.9 3.3 3 1.7-1.1 3.1 1.1 3.1-3 1.7-.9 3.3-3.4-.5L12 22l-2.4-2.4-3.4.5-.9-3.3-3-1.7 1.1-3.1-1.1-3.1 3-1.7.9-3.3 3.4.5L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg>
+        </div>
+        <div style="font-size:14px;color:var(--cyan);font-weight:700;margin-top:2px;">@<span id="cf-username">pseudo</span></div>
+        <p id="cf-bio" style="font-size:12.5px;color:var(--text-muted);margin-top:8px;max-height:44px;overflow:hidden;"></p>
+
+        <div class="tt-stats-row">
+          <div><strong id="cf-following">0</strong><span>Abonnements</span></div>
+          <div><strong id="cf-followers">0</strong><span>Abonnés</span></div>
+          <div><strong id="cf-likes">0</strong><span>J'aime</span></div>
+        </div>
+
+        <div style="font-size:12px;color:var(--text-muted);">
+          <span style="color:var(--green);font-weight:800;">● Profil synchronisé</span> &nbsp;·&nbsp; <span id="cf-time">à l'instant</span>
+        </div>
+      </div>
+
+      <button class="btn-cta" onclick="startScanAnimation()">✓ Oui, analyser ce compte</button>
+      <button class="btn-ghost mt-12" onclick="goScreen('username')">✕ Non, saisir un autre pseudo</button>
+    </section>
+
+    <!-- ==================== ÉCRAN 4 : ANALYSE EN COURS ==================== -->
+    <section id="screen-scan" class="screen">
+      <header class="top-bar">
+        <div class="brand-title"><span>Tok<span class="c-cyan">Scope</span></span></div>
+        <button class="btn-mini coral" onclick="cancelScan()">Stop</button>
+      </header>
+
+      <h1 class="text-center" style="font-size:25px;font-weight:900;">Compilation du rapport</h1>
+      <p class="text-center" style="color:var(--cyan);font-weight:700;margin:4px 0 18px;">@<span id="sc-username">pseudo</span></p>
+
+      <div class="tt-avatar-wrap" style="width:98px;height:98px;">
+        <img id="sc-avatar" alt="Avatar" />
+      </div>
+
+      <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:800;margin-top:16px;">
+        <span style="color:var(--text-muted);">Traitement des signaux</span>
+        <span id="sc-pct" style="color:var(--cyan);">0 %</span>
+      </div>
+      <div class="progress-track"><div id="sc-bar" class="progress-fill"></div></div>
+
+      <div id="sc-steps">
+        <div class="scan-step"><span>📡</span> Connexion au profil public <span class="st-check">✓</span></div>
+        <div class="scan-step"><span>🔁</span> Relevé des reposts et favoris <span class="st-check">✓</span></div>
+        <div class="scan-step"><span>🌙</span> Analyse des créneaux nocturnes & Lives <span class="st-check">✓</span></div>
+        <div class="scan-step"><span>🔥</span> Calcul des interactions fréquentes <span class="st-check">✓</span></div>
+        <div class="scan-step"><span>🧭</span> Finalisation de l'indice TokScope <span class="st-check">✓</span></div>
+      </div>
+    </section>
+
+    <!-- ==================== ÉCRAN 5 : RAPPORT VERROUILLÉ (NOUVEL ORDRE) ==================== -->
+    <section id="screen-report" class="screen" style="padding-bottom:150px;">
+      <header class="top-bar">
+        <div class="brand-title" onclick="goScreen('landing')">
+          <span class="brand-mark">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M14 4v10.2a3.8 3.8 0 1 1-2.8-3.66V7.5" stroke="#00f2ea" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M14 4c.8 2.4 2.7 3.8 5 4" stroke="#fe2c55" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>Tok<span class="c-cyan">Scope</span></span>
+        </div>
+        <div class="top-actions">
+          <button class="btn-icon" onclick="goScreen('landing')" title="Accueil">↪</button>
+        </div>
+      </header>
+
+      <div class="text-center mb-16">
+        <span class="tag coral">RAPPORT PRÊT</span>
+        <h1 style="font-size:26px;font-weight:900;margin:8px 0 2px;">Bilan d'activité TikTok</h1>
+        <div style="color:var(--cyan);font-weight:700;">@<span id="rp-username">pseudo</span></div>
+      </div>
+
+      <!-- 1. Indice d'activité suspecte (jauge circulaire) -->
+      <div class="report-card">
+        <div class="report-head">
+          <div>
+            <div style="font-size:11px;color:var(--cyan);font-weight:800;letter-spacing:.06em;">INDICE GLOBAL</div>
+            <h3 style="font-size:18px;font-weight:800;">Score de transparence TikTok</h3>
+          </div>
+          <span class="lock-pill">🔒 Verrouillé</span>
+        </div>
+        <div class="blur-box" style="display:flex;align-items:center;gap:16px;">
+          <div class="gauge-ring"><div class="gauge-inner">71</div></div>
+          <div style="font-size:13px;color:var(--text-muted);line-height:1.5;">
+            <div>• 4 signaux prioritaires détectés</div>
+            <div>• Activité inhabituelle entre 23h et 2h</div>
+            <div>• 2 comptes récurrents identifiés</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Interactions répétées & Comptes fréquents -->
+      <div class="report-card">
+        <div class="report-head">
+          <div>
+            <div style="font-size:11px;color:var(--text-muted);font-weight:800;">🔥 INTERACTIONS RÉPÉTÉES</div>
+            <h3 style="font-size:18px;font-weight:800;">Comptes les plus fréquentés</h3>
+          </div>
+          <span class="lock-pill">🔒 Verrouillé</span>
+        </div>
+        <div class="blur-box" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;"><span style="width:34px;height:34px;border-radius:50%;background:#2d2d44;"></span><div style="flex:1;height:12px;background:#2a2a40;border-radius:99px;"></div><span style="color:var(--coral);font-weight:800;">94 %</span></div>
+          <div style="display:flex;align-items:center;gap:10px;"><span style="width:34px;height:34px;border-radius:50%;background:#2d2d44;"></span><div style="flex:1;height:12px;background:#2a2a40;border-radius:99px;"></div><span style="color:var(--cyan);font-weight:800;">81 %</span></div>
+          <div style="display:flex;align-items:center;gap:10px;"><span style="width:34px;height:34px;border-radius:50%;background:#2d2d44;"></span><div style="flex:1;height:12px;background:#2a2a40;border-radius:99px;"></div><span style="color:var(--text-muted);font-weight:800;">67 %</span></div>
+        </div>
+      </div>
+
+      <!-- 3. Reposts & Vidéos enregistrées -->
+      <div class="report-card">
+        <div class="report-head">
+          <div>
+            <div style="font-size:11px;color:var(--text-muted);font-weight:800;">🔁 REPOSTS & FAVORIS</div>
+            <h3 style="font-size:18px;font-weight:800;">Contenus republiés récemment</h3>
+          </div>
+          <span class="lock-pill">🔒 Verrouillé</span>
+        </div>
+        <div class="blur-box" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+          <div style="height:82px;border-radius:12px;background:linear-gradient(135deg,#1e3a5f,#00f2ea33);"></div>
+          <div style="height:82px;border-radius:12px;background:linear-gradient(135deg,#4c1d3d,#fe2c5544);"></div>
+          <div style="height:82px;border-radius:12px;background:linear-gradient(135deg,#2a2448,#8b5cf644);"></div>
+        </div>
+      </div>
+
+      <!-- 4. Activité en Live & Horaires nocturnes -->
+      <div class="report-card">
+        <div class="report-head">
+          <div>
+            <div style="font-size:11px;color:var(--text-muted);font-weight:800;">🌙 LIVES & HORAIRES</div>
+            <h3 style="font-size:18px;font-weight:800;">Pics d'activité nocturne</h3>
+          </div>
+          <span class="lock-pill">🔒 Verrouillé</span>
+        </div>
+        <div class="blur-box" style="display:flex;align-items:flex-end;gap:8px;height:66px;padding-top:10px;">
+          <div style="flex:1;height:28%;background:#2b2b42;border-radius:6px;"></div>
+          <div style="flex:1;height:44%;background:#2b2b42;border-radius:6px;"></div>
+          <div style="flex:1;height:88%;background:var(--coral);border-radius:6px;"></div>
+          <div style="flex:1;height:72%;background:var(--cyan);border-radius:6px;"></div>
+          <div style="flex:1;height:36%;background:#2b2b42;border-radius:6px;"></div>
+        </div>
+      </div>
+
+      <!-- 5. Visiteurs & Messages ambigus -->
+      <div class="report-card">
+        <div class="report-head">
+          <div>
+            <div style="font-size:11px;color:var(--text-muted);font-weight:800;">💬 ÉCHANGES & VISITEURS</div>
+            <h3 style="font-size:18px;font-weight:800;">Signaux détectés en DM & visites</h3>
+          </div>
+          <span class="lock-pill">🔒 Verrouillé</span>
+        </div>
+        <div class="blur-box">
+          <div style="height:28px;width:76%;background:#26263a;border-radius:12px;margin-bottom:8px;"></div>
+          <div style="height:28px;width:68%;background:rgba(254,44,85,0.45);border-radius:12px;margin-left:auto;"></div>
+        </div>
+      </div>
+
+      <!-- 6. Récap compte TikTok -->
+      <div class="report-card">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+          <img id="rp-avatar" alt="Avatar" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--cyan);background:var(--bg-soft);" />
+          <div>
+            <div style="font-weight:900;font-size:16px;">@<span id="rp-card-username">pseudo</span></div>
+            <div style="font-size:12.5px;color:var(--text-muted);">Profil TikTok synchronisé</div>
+          </div>
+        </div>
+        <div class="tt-stats-row" style="margin:0 0 16px;">
+          <div><strong id="rp-following">0</strong><span>Abonnements</span></div>
+          <div><strong id="rp-followers">0</strong><span>Abonnés</span></div>
+          <div><strong id="rp-likes">0</strong><span>J'aime</span></div>
+        </div>
+        <button class="btn-cta" onclick="goScreen('payment')">Débloquer le rapport complet</button>
+      </div>
+    </section>
+
+    <!-- ==================== ÉCRAN 6 : PAIEMENT (SANS CB) ==================== -->
+    <section id="screen-payment" class="screen">
+      <header class="top-bar">
+        <div class="brand-title" onclick="goScreen('landing')"><span>Tok<span class="c-cyan">Scope</span></span></div>
+        <button class="btn-mini" onclick="goScreen('report')">← Retour</button>
+      </header>
+
+      <span class="tag coral">ACCÈS IMMÉDIAT</span>
+      <h1 style="font-size:28px;font-weight:900;margin-top:8px;">Débloquer ton bilan</h1>
+      <div style="font-size:44px;font-weight:900;color:var(--cyan);line-height:1.1;margin:6px 0 18px;">
+        1 € <span style="font-size:18px;color:var(--text-muted);font-weight:700;">seulement</span>
+      </div>
+
+      <div class="pay-grid">
+        <div class="pay-box">
+          <div style="font-weight:800;color:var(--text-muted);font-size:11px;letter-spacing:.05em;">INCLUS</div>
+          <ul>
+            <li><span style="color:var(--green);">✓</span> Indice complet & détail des signaux</li>
+            <li><span style="color:var(--green);">✓</span> Comptes fréquents & reposts</li>
+            <li><span style="color:var(--green);">✓</span> Créneaux nocturnes & Lives</li>
+            <li><span style="color:var(--green);">✓</span> Coach IA 24h/24</li>
+          </ul>
+        </div>
+        <div class="pay-box bonus">
+          <span class="tag" style="font-size:10px;padding:3px 8px;">BONUS</span>
+          <div style="font-weight:800;margin-top:6px;">Radar TikTok</div>
+          <ul>
+            <li><span style="color:var(--cyan);">✓</span> Visiteurs de ton profil</li>
+            <li><span style="color:var(--cyan);">✓</span> Nouveaux abonnés & pertes</li>
+            <li><span style="color:var(--cyan);">✓</span> Comptes désactivés</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <span style="color:var(--text-muted);font-weight:600;">Total à régler aujourd'hui</span>
+          <span style="font-size:24px;font-weight:900;color:var(--cyan);">1 €</span>
+        </div>
+
+        <!-- Bouton Continuer : actif quand CGV cochées, action volontairement vide (aucune page CB) -->
+        <button id="btn-tt-pay" class="btn-cta" disabled type="button" onclick="return false;">Continuer</button>
+
+        <label class="cgv-label">
+          <input id="tt-cgv" type="checkbox" />
+          <span>J'accepte les <u>CGV</u> et je demande l'accès immédiat au service, ce qui entraîne la renonciation au droit de rétractation.</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- ==================== DOCKS FLOTTANTS ==================== -->
+    <div id="dock-landing" class="dock-wrap">
+      <div class="dock-bar">
+        <button class="btn-cta" style="padding:12px;font-size:14px;" onclick="startFlow('partner')">🎯 Son TikTok</button>
+        <button class="btn-ghost" style="padding:12px;font-size:14px;" onclick="startFlow('self')">👁️ Mon TikTok</button>
+      </div>
+    </div>
+
+    <div id="dock-report" class="dock-wrap" style="display:none;">
+      <div class="dock-bar" style="flex-direction:column;gap:8px;padding:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+          <strong>🔒 Rapport TikTok prêt</strong>
+          <span style="color:var(--cyan);font-weight:800;">Accès 1 €</span>
+        </div>
+        <button class="btn-cta" style="padding:13px;" onclick="goScreen('payment')">Débloquer mon bilan →</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Remplace cette URL par celle de ton Cloudflare Worker TikTok après déploiement
+    const API_BASE_URL = "https://tokscope.kjh27r4i-70a.workers.dev";
+
+    const FALLBACK_AVATAR =
+      "data:image/svg+xml;charset=UTF-8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <rect width="120" height="120" fill="#181828"/>
+          <circle cx="60" cy="46" r="22" fill="#00f2ea" fill-opacity="0.35"/>
+          <path d="M22 110c6-24 22-34 38-34s32 10 38 34" fill="#fe2c55" fill-opacity="0.35"/>
+        </svg>`
+      );
+
+    const state = {
+      mode: "partner",
+      profile: {
+        username: "",
+        nickname: "",
+        signature: "",
+        following: 0,
+        followers: 0,
+        likes: 0,
+        avatar: FALLBACK_AVATAR,
+        is_verified: false,
+      },
+      timer: null,
+    };
+
+    function formatCompactFR(n) {
+      const num = Number(n) || 0;
+      if (num >= 1_000_000) return (num / 1_000_000).toFixed(1).replace(".", ",") + " M";
+      if (num >= 10_000) return (num / 1_000).toFixed(1).replace(".", ",") + " k";
+      return num.toLocaleString("fr-FR");
+    }
+
+    function goScreen(name) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      const el = document.getElementById(`screen-${name}`);
+      if (el) el.classList.add("active");
+      document.getElementById("dock-landing").style.display = name === "landing" ? "block" : "none";
+      document.getElementById("dock-report").style.display = name === "report" ? "block" : "none";
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function updateUsernameScreenCopy() {
+      const isSelf = state.mode === "self";
+      document.getElementById("username-tag").textContent = isSelf ? "TON PROFIL TIKTOK" : "COMPTE CIBLE";
+      document.getElementById("username-title").textContent = isSelf
+        ? "Quel est ton pseudo TikTok ?"
+        : "Quel compte TikTok scanner ?";
+      document.getElementById("username-desc").textContent = isSelf
+        ? "Entre ton @TikTok pour repérer tes visiteurs récents et tes mouvements d'abonnés."
+        : "Saisis l'identifiant @TikTok exact pour relever les informations publiques du profil.";
+      document.getElementById("switch-mode-link").textContent = isSelf
+        ? "Plutôt analyser le profil de mon/ma partenaire"
+        : "Plutôt analyser mon propre profil TikTok";
+      document.getElementById("tt-error").classList.remove("visible");
+    }
+
+    function startFlow(mode) {
+      state.mode = mode;
+      updateUsernameScreenCopy();
+      goScreen("username");
+    }
+
+    function toggleFlowMode() {
+      state.mode = state.mode === "partner" ? "self" : "partner";
+      updateUsernameScreenCopy();
+    }
+
+    const inputEl = document.getElementById("tt-username-input");
+    const scanBtn = document.getElementById("btn-tt-scan");
+    inputEl.addEventListener("input", () => {
+      scanBtn.disabled = inputEl.value.trim().replace(/^@+/, "").length === 0;
+      document.getElementById("tt-error").classList.remove("visible");
+    });
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !scanBtn.disabled) scanBtn.click();
+    });
+
+    function setImg(el, src) {
+      el.onerror = () => { el.onerror = null; el.src = FALLBACK_AVATAR; };
+      el.src = src || FALLBACK_AVATAR;
+    }
+
+    async function fetchTikTokProfile() {
+      const username = inputEl.value.trim().replace(/^@+/, "").replace(/\s+/g, "");
+      const errBox = document.getElementById("tt-error");
+      if (!username) return;
+
+      errBox.classList.remove("visible");
+      scanBtn.disabled = true;
+      scanBtn.innerHTML = `<span class="spinner"></span> Recherche sur TikTok...`;
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/tt?username=${encodeURIComponent(username)}`);
+        const data = await res.json().catch(() => null);
+
+        if (!res.ok || !data || !data.found) {
+          throw new Error(data?.error || "Compte TikTok introuvable ou temporairement indisponible.");
+        }
+
+        const proxiedAvatar = data.avatar
+          ? `${API_BASE_URL}/api/img?url=${encodeURIComponent(data.avatar)}`
+          : FALLBACK_AVATAR;
+
+        state.profile = {
+          username: data.username || username,
+          nickname: data.nickname || username,
+          signature: data.signature || "",
+          following: data.following ?? 0,
+          followers: data.followers ?? 0,
+          likes: data.likes ?? 0,
+          avatar: proxiedAvatar,
+          is_verified: Boolean(data.is_verified),
+        };
+
+        renderConfirm();
+        goScreen("confirm");
+      } catch (err) {
+        errBox.textContent = err.message || "Erreur réseau lors de la recherche.";
+        errBox.classList.add("visible");
+      } finally {
+        scanBtn.disabled = false;
+        scanBtn.textContent = "Lancer la recherche";
+      }
+    }
+
+    function renderConfirm() {
+      const p = state.profile;
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+
+      document.getElementById("cf-nickname").textContent = p.nickname;
+      document.getElementById("cf-username").textContent = p.username;
+      document.getElementById("cf-bio").textContent = p.signature;
+      document.getElementById("cf-following").textContent = formatCompactFR(p.following);
+      document.getElementById("cf-followers").textContent = formatCompactFR(p.followers);
+      document.getElementById("cf-likes").textContent = formatCompactFR(p.likes);
+      document.getElementById("cf-time").textContent = `relevé à ${hh} h ${mm}`;
+      document.getElementById("cf-verified").classList.toggle("visible", p.is_verified);
+      setImg(document.getElementById("cf-avatar"), p.avatar);
+    }
+
+    function startScanAnimation() {
+      const p = state.profile;
+      document.getElementById("sc-username").textContent = p.username;
+      setImg(document.getElementById("sc-avatar"), p.avatar);
+      goScreen("scan");
+
+      const bar = document.getElementById("sc-bar");
+      const pctEl = document.getElementById("sc-pct");
+      const steps = Array.from(document.querySelectorAll("#sc-steps .scan-step"));
+      steps.forEach((s) => s.classList.remove("active", "done"));
+
+      if (state.timer) clearInterval(state.timer);
+      const start = Date.now();
+      const duration = 4600;
+
+      state.timer = setInterval(() => {
+        const pct = Math.min(100, Math.round(((Date.now() - start) / duration) * 100));
+        bar.style.width = pct + "%";
+        pctEl.textContent = pct + " %";
+
+        const idx = Math.min(4, Math.floor(pct / 20));
+        steps.forEach((el, i) => {
+          el.classList.remove("active", "done");
+          if (i < idx || pct === 100) el.classList.add("done");
+          else if (i === idx) el.classList.add("active");
+        });
+
+        if (pct >= 100) {
+          clearInterval(state.timer);
+          state.timer = null;
+          renderReport();
+          setTimeout(() => goScreen("report"), 320);
+        }
+      }, 80);
+    }
+
+    function cancelScan() {
+      if (state.timer) { clearInterval(state.timer); state.timer = null; }
+      goScreen("confirm");
+    }
+
+    function renderReport() {
+      const p = state.profile;
+      document.getElementById("rp-username").textContent = p.username;
+      document.getElementById("rp-card-username").textContent = p.username;
+      document.getElementById("rp-following").textContent = formatCompactFR(p.following);
+      document.getElementById("rp-followers").textContent = formatCompactFR(p.followers);
+      document.getElementById("rp-likes").textContent = formatCompactFR(p.likes);
+      setImg(document.getElementById("rp-avatar"), p.avatar);
+    }
+
+    // CGV -> active Continuer (aucune page CB)
+    document.getElementById("tt-cgv").addEventListener("change", (e) => {
+      document.getElementById("btn-tt-pay").disabled = !e.target.checked;
+    });
+
+    // FAQ
+    document.querySelectorAll(".faq-q").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = btn.parentElement;
+        const open = item.classList.contains("open");
+        document.querySelectorAll(".faq-item").forEach((i) => i.classList.remove("open"));
+        if (!open) item.classList.add("open");
+      });
+    });
+
+    // Hero rotating target
+    const targets = ["ton/ta partenaire", "ton ex", "ton crush", "ton propre profil"];
+    let tIdx = 0;
+    setInterval(() => {
+      const el = document.getElementById("hero-target");
+      if (!el) return;
+      tIdx = (tIdx + 1) % targets.length;
+      el.textContent = targets[tIdx];
+    }, 2800);
+
+    // Onglets aperçu
+    const tabsData = {
+      indice: `<strong>Indice de transparence (0–100)</strong><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">Une lecture claire des variations d'activité récentes, avec explications neutres pour chaque signal.</p>`,
+      reposts: `<strong>Reposts & Vidéos enregistrées</strong><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">Détecte les contenus republiés tard le soir ou supprimés peu après publication.</p>`,
+      lives: `<strong>Présence en Live & Horaires</strong><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">Identifie les pics de connexion nocturnes et les passages récurrents sur certains Lives.</p>`,
+      visiteurs: `<strong>Visiteurs de profil récents</strong><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">Découvre qui consulte le profil régulièrement sans laisser de like ni de commentaire.</p>`,
+    };
+    function showTab(k) {
+      document.getElementById("tt-tab-content").innerHTML = tabsData[k] || tabsData.indice;
+    }
+    document.querySelectorAll("#tt-tabs .tab-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#tt-tabs .tab-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        showTab(b.dataset.tab);
+      });
+    });
+    showTab("indice");
+  </script>
+</body>
+</html>
