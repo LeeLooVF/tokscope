@@ -3,33 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TokScope — Analyse d'activité TikTok</title>
+  <title>VerifDate — Vérification de présence sur les sites de rencontre</title>
   <style>
     :root {
-      --bg: #08080e;
-      --bg-elev: #12121d;
-      --bg-card: #161624;
-      --bg-soft: #1d1d2e;
-      --cyan: #00f2ea;
-      --coral: #fe2c55;
-      --coral-dark: #d91c42;
-      --text: #f4f5fa;
-      --text-muted: #989ab0;
-      --text-dim: #686a82;
+      --bg: #0c0918;
+      --bg-elev: #151029;
+      --bg-card: #1b1533;
+      --bg-soft: #241c42;
+      --amber: #f59e0b;
+      --rose: #e11d48;
+      --rose-light: #fb7185;
+      --green: #10b981;
+      --text: #f8f7fc;
+      --text-muted: #a69ec2;
+      --text-dim: #736b91;
       --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.14);
-      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.42);
-      --shadow-coral: 0 10px 26px rgba(254, 44, 85, 0.32);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.45);
+      --shadow-rose: 0 10px 26px rgba(225, 29, 72, 0.34);
       --radius: 22px;
       --pill: 999px;
-      --green: #22c55e;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: #040407;
+      background: #06040d;
       color: var(--text);
       min-height: 100vh;
       line-height: 1.48;
@@ -40,18 +40,18 @@
       margin: 0 auto;
       min-height: 100vh;
       background:
-        radial-gradient(circle at 12% 4%, rgba(0, 242, 234, 0.12), transparent 36%),
-        radial-gradient(circle at 88% 8%, rgba(254, 44, 85, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 4%, rgba(225, 29, 72, 0.18), transparent 36%),
+        radial-gradient(circle at 12% 10%, rgba(245, 158, 11, 0.12), transparent 36%),
         var(--bg);
       position: relative;
-      box-shadow: 0 0 50px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 0 54px rgba(0, 0, 0, 0.75);
       overflow-x: hidden;
     }
 
     .screen {
       display: none;
-      padding: 16px 16px 132px;
-      animation: fadeUp 0.26s ease;
+      padding: 16px 16px 136px;
+      animation: fadeUp 0.25s ease;
     }
     .screen.active { display: block; }
 
@@ -60,28 +60,25 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Brand Mark */
-    .brand-mark {
+    /* Brand */
+    .brand-badge {
       width: 36px;
       height: 36px;
-      border-radius: 11px;
-      background: #0c0c14;
-      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--rose), var(--amber));
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      position: relative;
-      box-shadow: -2px -2px 0 rgba(0, 242, 234, 0.45), 2px 2px 0 rgba(254, 44, 85, 0.5);
+      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35);
     }
-    .brand-mark.lg { width: 62px; height: 62px; border-radius: 18px; }
 
-    /* Top Bar */
+    /* Top bar */
     .top-bar {
       position: sticky;
       top: 10px;
       z-index: 40;
-      background: rgba(18, 18, 29, 0.88);
+      background: rgba(21, 16, 41, 0.9);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border-strong);
@@ -93,20 +90,18 @@
       margin-bottom: 22px;
     }
 
-    .brand-title {
+    .brand-name {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       font-weight: 900;
       font-size: 17px;
       letter-spacing: -0.02em;
       cursor: pointer;
     }
-    .brand-title .c-cyan { color: var(--cyan); }
+    .brand-name span.hi { color: var(--amber); }
 
-    .top-actions { display: flex; align-items: center; gap: 8px; }
-
-    .btn-mini {
+    .btn-sm {
       border: 1px solid var(--border-strong);
       background: var(--bg-soft);
       color: var(--text);
@@ -116,44 +111,36 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-mini.coral {
-      background: linear-gradient(135deg, var(--coral), #ff4d72);
+    .btn-sm.accent {
+      background: linear-gradient(135deg, var(--rose), #f43f5e);
       border-color: transparent;
       color: #fff;
     }
 
-    .btn-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-soft);
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    /* Typography & Badges */
-    .tag {
+    /* Badges & Cards */
+    .kicker-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 12px;
+      padding: 5px 13px;
       border-radius: var(--pill);
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      background: rgba(0, 242, 234, 0.1);
-      color: var(--cyan);
-      border: 1px solid rgba(0, 242, 234, 0.28);
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.32);
     }
-    .tag.coral {
-      background: rgba(254, 44, 85, 0.14);
-      color: #ff6b89;
-      border-color: rgba(254, 44, 85, 0.35);
+    .kicker-pill.rose {
+      background: rgba(225, 29, 72, 0.16);
+      color: var(--rose-light);
+      border-color: rgba(225, 29, 72, 0.36);
+    }
+    .kicker-pill.green {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
     }
 
     .card {
@@ -173,19 +160,19 @@
       font-size: 15.5px;
       font-weight: 800;
       color: #fff;
-      background: linear-gradient(135deg, var(--coral) 0%, #ff476c 100%);
-      box-shadow: var(--shadow-coral);
+      background: linear-gradient(135deg, var(--rose) 0%, #f43f5e 100%);
+      box-shadow: var(--shadow-rose);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      transition: transform 0.12s ease;
     }
     .btn-cta:active:not(:disabled) { transform: scale(0.98); }
     .btn-cta:disabled {
-      background: #3a232d;
-      color: #8b6a76;
+      background: #3a2134;
+      color: #8c6a80;
       box-shadow: none;
       cursor: not-allowed;
     }
@@ -207,7 +194,6 @@
     }
 
     .text-center { text-align: center; }
-    .mt-8 { margin-top: 8px; }
     .mt-12 { margin-top: 12px; }
     .mt-16 { margin-top: 16px; }
     .mt-24 { margin-top: 24px; }
@@ -216,124 +202,69 @@
 
     /* Hero */
     .hero-h1 {
-      font-size: 34px;
+      font-size: 33px;
       font-weight: 900;
-      line-height: 1.12;
+      line-height: 1.13;
       letter-spacing: -0.03em;
       text-align: center;
-      margin: 14px 0 14px;
+      margin: 14px 0 12px;
     }
-    .hero-grad {
-      background: linear-gradient(90deg, var(--cyan), #ffffff 48%, var(--coral));
+    .hero-hi {
+      background: linear-gradient(90deg, var(--amber), var(--rose-light));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .mode-card {
+    /* Sites Chips */
+    .sites-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin: 16px 0 22px;
+    }
+    .site-chip {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--pill);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Platform Choice Cards */
+    .source-card {
       border-radius: 20px;
-      padding: 17px;
+      padding: 16px;
       display: flex;
       align-items: center;
       gap: 14px;
       cursor: pointer;
       margin-bottom: 12px;
-      transition: transform 0.14s ease, border-color 0.2s ease;
+      transition: transform 0.14s ease;
     }
-    .mode-card:active { transform: scale(0.985); }
-    .mode-card.primary {
-      background: linear-gradient(135deg, rgba(254, 44, 85, 0.22), rgba(254, 44, 85, 0.08));
-      border: 1px solid rgba(254, 44, 85, 0.45);
+    .source-card:active { transform: scale(0.985); }
+    .source-card.ig {
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.2), rgba(245, 158, 11, 0.1));
+      border: 1px solid rgba(225, 29, 72, 0.45);
     }
-    .mode-card.secondary {
+    .source-card.tt {
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
     }
-    .mode-ico {
+    .source-ico {
       width: 46px;
       height: 46px;
       border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: 21px;
       flex-shrink: 0;
     }
-    .mode-card.primary .mode-ico { background: var(--coral); color: #fff; }
-    .mode-card.secondary .mode-ico { background: rgba(0, 242, 234, 0.14); color: var(--cyan); }
-
-    /* Feature Grid */
-    .feat-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin: 18px 0;
-    }
-    .feat-tile {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
-    }
-    .feat-tile h4 { font-size: 14px; font-weight: 800; margin: 8px 0 4px; }
-    .feat-tile p { font-size: 12px; color: var(--text-muted); line-height: 1.35; }
-
-    /* Tabs */
-    .tab-row {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin: 14px 0;
-      scrollbar-width: none;
-    }
-    .tab-row::-webkit-scrollbar { display: none; }
-    .tab-btn {
-      flex-shrink: 0;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-elev);
-      color: var(--text-muted);
-      padding: 9px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--cyan);
-      color: #06060b;
-      border-color: transparent;
-    }
-
-    /* FAQ */
-    .faq-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      margin-bottom: 9px;
-      overflow: hidden;
-    }
-    .faq-item.open { border-color: rgba(0, 242, 234, 0.35); }
-    .faq-q {
-      width: 100%;
-      background: none;
-      border: none;
-      color: var(--text);
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      text-align: left;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .faq-a {
-      display: none;
-      padding: 0 16px 14px;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-    .faq-item.open .faq-a { display: block; }
+    .source-card.ig .source-ico { background: linear-gradient(135deg, #f59e0b, #e11d48); }
+    .source-card.tt .source-ico { background: var(--bg-soft); border: 1px solid var(--border-strong); }
 
     /* Input */
     .input-field {
@@ -346,7 +277,7 @@
       gap: 10px;
       margin: 16px 0 12px;
     }
-    .input-field:focus-within { border-color: var(--cyan); }
+    .input-field:focus-within { border-color: var(--amber); }
     .input-field input {
       border: none;
       outline: none;
@@ -359,9 +290,9 @@
 
     .err-banner {
       display: none;
-      background: rgba(254, 44, 85, 0.14);
-      border: 1px solid rgba(254, 44, 85, 0.45);
-      color: #ff8aa1;
+      background: rgba(225, 29, 72, 0.16);
+      border: 1px solid rgba(225, 29, 72, 0.45);
+      color: #fda4af;
       border-radius: 14px;
       padding: 10px 14px;
       font-size: 13px;
@@ -371,8 +302,8 @@
     }
     .err-banner.visible { display: block; }
 
-    /* TikTok Profile Confirm Card */
-    .tt-profile-card {
+    /* Confirm Target Card */
+    .target-card {
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
       border-radius: 24px;
@@ -380,15 +311,15 @@
       text-align: center;
       margin: 18px 0 16px;
     }
-    .tt-avatar-wrap {
+    .avatar-ring {
       width: 92px;
       height: 92px;
       margin: 0 auto 12px;
       border-radius: 50%;
       padding: 3px;
-      background: linear-gradient(135deg, var(--cyan), var(--coral));
+      background: linear-gradient(135deg, var(--amber), var(--rose));
     }
-    .tt-avatar-wrap img {
+    .avatar-ring img {
       width: 100%;
       height: 100%;
       border-radius: 50%;
@@ -397,29 +328,37 @@
       background: var(--bg-soft);
       display: block;
     }
-    .tt-verified {
-      display: none;
-      width: 16px;
-      height: 16px;
-      color: #20d5ec;
-      vertical-align: middle;
-    }
-    .tt-verified.visible { display: inline-block; }
-
-    .tt-stats-row {
+    .stats-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin: 16px 0;
+      margin: 16px 0 12px;
       padding: 12px 6px;
       background: var(--bg-elev);
       border-radius: 16px;
       border: 1px solid var(--border);
     }
-    .tt-stats-row strong { display: block; font-size: 18px; font-weight: 900; }
-    .tt-stats-row span { font-size: 11.5px; color: var(--text-muted); }
+    .stats-row strong { display: block; font-size: 17px; font-weight: 900; }
+    .stats-row span { font-size: 11px; color: var(--text-muted); }
 
-    /* Preparation */
+    .cf-extra-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .cf-extra-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--pill);
+      padding: 4px 10px;
+    }
+
+    /* Scan Progress */
     .progress-track {
       height: 8px;
       background: var(--bg-soft);
@@ -430,85 +369,118 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--cyan), var(--coral));
+      background: linear-gradient(90deg, var(--amber), var(--rose));
       transition: width 0.2s linear;
     }
-    .scan-step {
+    .site-scan-row {
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 10px;
       padding: 13px 15px;
       border-radius: 16px;
       background: var(--bg-elev);
       border: 1px solid var(--border);
       margin-bottom: 9px;
-      color: var(--text-dim);
       font-size: 13.5px;
       transition: all 0.25s ease;
     }
-    .scan-step.active {
-      border-color: rgba(0, 242, 234, 0.5);
-      background: rgba(0, 242, 234, 0.08);
-      color: var(--text);
+    .site-scan-row.scanning {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.08);
     }
-    .scan-step.done {
-      border-color: rgba(34, 197, 94, 0.4);
-      background: rgba(34, 197, 94, 0.08);
-      color: var(--text);
+    .site-scan-row.pos {
+      border-color: rgba(225, 29, 72, 0.55);
+      background: rgba(225, 29, 72, 0.1);
     }
-    .scan-step .st-check { margin-left: auto; font-weight: 900; color: var(--green); opacity: 0; }
-    .scan-step.done .st-check { opacity: 1; }
+    .site-scan-row.neg {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.07);
+    }
+    .status-pill {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+    .site-scan-row.scanning .status-pill { color: var(--amber); background: rgba(245, 158, 11, 0.16); }
+    .site-scan-row.pos .status-pill { color: #fda4af; background: rgba(225, 29, 72, 0.25); }
+    .site-scan-row.neg .status-pill { color: #6ee7b7; background: rgba(16, 185, 129, 0.18); }
 
-    /* Locked Report */
-    .report-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 18px;
+    /* Report Exposure Card */
+    .exposure-card {
+      background: linear-gradient(160deg, rgba(245, 158, 11, 0.11), rgba(27, 21, 51, 0.96));
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      border-radius: 20px;
+      padding: 15px 16px;
       margin-bottom: 14px;
     }
-    .report-head {
+    .exposure-head {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .exposure-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .exposure-tile {
+      background: rgba(12, 9, 24, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .exposure-tile strong {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    /* Report Site Cards */
+    .result-site-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
       margin-bottom: 12px;
     }
-    .lock-pill {
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(254, 44, 85, 0.14);
-      border: 1px solid rgba(254, 44, 85, 0.35);
-      color: #ff7a94;
-      font-size: 11px;
-      font-weight: 800;
-      flex-shrink: 0;
+    .result-site-card.is-hit {
+      border-color: rgba(225, 29, 72, 0.45);
+      background: linear-gradient(180deg, rgba(225, 29, 72, 0.1), var(--bg-card));
     }
-    .blur-box {
+    .site-rate-bar-bg {
+      height: 6px;
+      background: var(--bg-soft);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 10px 0 2px;
+    }
+    .site-rate-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--green), #34d399);
+      transition: width 0.5s ease;
+    }
+    .result-site-card.is-hit .site-rate-bar-fill {
+      background: linear-gradient(90deg, var(--amber), var(--rose));
+    }
+    .blur-data {
       filter: blur(6px);
       user-select: none;
       pointer-events: none;
-    }
-    .gauge-ring {
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      background: conic-gradient(var(--coral) 0% 71%, var(--cyan) 71% 84%, #262638 84% 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .gauge-inner {
-      width: 74px;
-      height: 74px;
-      border-radius: 50%;
-      background: var(--bg-card);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      font-weight: 900;
+      margin-top: 10px;
     }
 
     /* Payment */
@@ -526,8 +498,8 @@
       font-size: 12.5px;
     }
     .pay-box.bonus {
-      background: linear-gradient(160deg, rgba(0, 242, 234, 0.1), rgba(254, 44, 85, 0.08));
-      border-color: rgba(0, 242, 234, 0.32);
+      background: linear-gradient(160deg, rgba(245, 158, 11, 0.12), rgba(225, 29, 72, 0.08));
+      border-color: rgba(245, 158, 11, 0.35);
     }
     .pay-box ul { list-style: none; margin-top: 10px; }
     .pay-box li { margin-bottom: 8px; display: flex; gap: 6px; line-height: 1.3; }
@@ -545,9 +517,9 @@
       color: var(--text-muted);
       cursor: pointer;
     }
-    .cgv-label input { width: 18px; height: 18px; accent-color: var(--coral); margin-top: 2px; flex-shrink: 0; }
+    .cgv-label input { width: 18px; height: 18px; accent-color: var(--rose); margin-top: 2px; flex-shrink: 0; }
 
-    /* Floating Bottom */
+    /* Dock */
     .dock-wrap {
       position: fixed;
       bottom: 12px;
@@ -558,14 +530,14 @@
       z-index: 60;
     }
     .dock-bar {
-      background: rgba(18, 18, 29, 0.94);
+      background: rgba(21, 16, 41, 0.95);
       backdrop-filter: blur(14px);
       border: 1px solid var(--border-strong);
       border-radius: 20px;
       padding: 8px;
       display: flex;
       gap: 8px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
     }
     .spinner {
       width: 17px;
@@ -585,475 +557,325 @@
     <!-- ==================== ÉCRAN 0 : LANDING ==================== -->
     <section id="screen-landing" class="screen active">
       <header class="top-bar">
-        <div class="brand-title" onclick="goScreen('landing')">
-          <span class="brand-mark">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path d="M14 4v10.2a3.8 3.8 0 1 1-2.8-3.66V7.5" stroke="#00f2ea" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M14 4c.8 2.4 2.7 3.8 5 4" stroke="#fe2c55" stroke-width="2.2" stroke-linecap="round"/>
-            </svg>
-          </span>
-          <span>Tok<span class="c-cyan">Scope</span></span>
+        <div class="brand-name" onclick="goScreen('landing')">
+          <span class="brand-badge">🔎</span>
+          <span>Verif<span class="hi">Date</span></span>
         </div>
-        <div class="top-actions">
-          <button class="btn-mini" onclick="goScreen('login')">Accès</button>
-          <button class="btn-mini coral" onclick="startFlow('partner')">Scanner</button>
-        </div>
+        <button class="btn-sm accent" onclick="selectPlatform('ig')">Vérifier</button>
       </header>
 
       <div class="text-center">
-        <span class="tag">RADAR D'ACTIVITÉ TIKTOK</span>
+        <span class="kicker-pill">SCAN MULTI-PLATEFORMES</span>
       </div>
 
       <h1 class="hero-h1">
-        Décrypte l'activité TikTok de <span id="hero-target" class="hero-grad">ton/ta partenaire</span>.
+        Vérifie sa présence sur les <span class="hero-hi">sites de rencontre</span>.
       </h1>
-      <p class="text-center" style="font-size:14.5px;color:var(--text-muted);margin-bottom:20px;padding:0 6px;">
-        Reposts discrets, horaires de connexion, interactions répétées et visiteurs de profil — sans jamais prévenir le compte.
+      <p class="text-center" style="font-size:14px;color:var(--text-muted);padding:0 6px;">
+        À partir d'un simple pseudo Instagram ou TikTok, VerifDate croise les indicateurs du profil (abonnés, publications, suivis et activité) sur 5 plateformes majeures.
       </p>
 
-      <div class="mode-card primary" onclick="startFlow('partner')">
-        <div class="mode-ico">🎯</div>
-        <div style="flex:1;">
-          <div style="font-weight:800;font-size:16px;">Analyser son compte TikTok</div>
-          <div style="font-size:12.5px;color:var(--text-muted);">Indice d'activité, comptes fréquents, lives nocturnes</div>
-        </div>
-        <span style="font-weight:900;color:var(--coral);">→</span>
+      <div class="sites-strip">
+        <span class="site-chip">🔥 Tinder</span>
+        <span class="site-chip">💜 Badoo</span>
+        <span class="site-chip">🖤 Wyylde</span>
+        <span class="site-chip">🍎 Gleeden</span>
+        <span class="site-chip">💋 Seules.fr</span>
       </div>
 
-      <div class="mode-card secondary" onclick="startFlow('self')">
-        <div class="mode-ico">👁️</div>
+      <p class="text-center mb-12" style="font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--text-dim);">
+        CHOISIS LE COMPTE CIBLE POUR LANCER LE SCAN
+      </p>
+
+      <div class="source-card ig" onclick="selectPlatform('ig')">
+        <div class="source-ico">📸</div>
         <div style="flex:1;">
-          <div style="font-weight:800;font-size:16px;">Analyser mon propre TikTok</div>
-          <div style="font-size:12.5px;color:var(--text-muted);">Visiteurs récents, abonnés perdus, fans discrets</div>
+          <div style="font-weight:800;font-size:16px;">Rechercher via Instagram</div>
+          <div style="font-size:12.5px;color:var(--text-muted);">Utilise la photo et le @pseudo Instagram</div>
         </div>
-        <span style="font-weight:900;color:var(--cyan);">→</span>
+        <span style="font-weight:900;color:var(--amber);">→</span>
+      </div>
+
+      <div class="source-card tt" onclick="selectPlatform('tt')">
+        <div class="source-ico">🎵</div>
+        <div style="flex:1;">
+          <div style="font-weight:800;font-size:16px;">Rechercher via TikTok</div>
+          <div style="font-size:12.5px;color:var(--text-muted);">Utilise la photo et le @pseudo TikTok</div>
+        </div>
+        <span style="font-weight:900;color:var(--rose-light);">→</span>
       </div>
 
       <div class="text-center mt-12" style="font-size:12.5px;color:var(--text-muted);">
-        🔒 100 % discret &nbsp;·&nbsp; ⚡ Sans mot de passe &nbsp;·&nbsp; 📱 Compatible comptes privés
+        🔒 Anonyme &nbsp;·&nbsp; ⚡ Résultat rapide &nbsp;·&nbsp; 🚫 Aucune alerte envoyée
       </div>
 
-      <!-- 4 Points clés -->
-      <div class="feat-grid mt-24">
-        <div class="feat-tile">
-          <span style="font-size:20px;">🔁</span>
-          <h4>Reposts & Favoris</h4>
-          <p>Repère les vidéos partagées ou enregistrées discrètement.</p>
-        </div>
-        <div class="feat-tile">
-          <span style="font-size:20px;">🌙</span>
-          <h4>Activité nocturne</h4>
-          <p>Créneaux de présence tardive et passages en Live.</p>
-        </div>
-        <div class="feat-tile">
-          <span style="font-size:20px;">🔥</span>
-          <h4>Comptes fréquents</h4>
-          <p>Les profils qui reviennent le plus dans ses interactions.</p>
-        </div>
-        <div class="feat-tile">
-          <span style="font-size:20px;">💬</span>
-          <h4>Coach IA inclus</h4>
-          <p>Des pistes neutres pour aborder le sujet sereinement.</p>
-        </div>
-      </div>
-
-      <!-- Aperçu interactif par onglets -->
-      <div class="mt-24">
-        <div class="text-center mb-12">
-          <span class="tag coral">APERÇU DU RAPPORT</span>
-          <h2 style="font-size:24px;font-weight:900;margin-top:8px;">Ce que TokScope relève</h2>
-        </div>
-
-        <div class="tab-row" id="tt-tabs">
-          <button class="tab-btn active" data-tab="indice">Indice</button>
-          <button class="tab-btn" data-tab="reposts">Reposts</button>
-          <button class="tab-btn" data-tab="lives">Lives & Nuit</button>
-          <button class="tab-btn" data-tab="visiteurs">Visiteurs</button>
-        </div>
-
-        <div id="tt-tab-content" class="card"></div>
-      </div>
-
-      <!-- FAQ -->
-      <div class="mt-24">
-        <h2 class="text-center mb-12" style="font-size:22px;font-weight:900;">Questions fréquentes</h2>
-        <div class="faq-item open">
-          <button class="faq-q">Le compte TikTok reçoit-il une alerte ? <span>⌄</span></button>
-          <div class="faq-a">Non. Aucune notification n'est envoyée et aucune connexion au compte n'est nécessaire.</div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-q">Faut-il le mot de passe TikTok ? <span>⌄</span></button>
-          <div class="faq-a">Jamais. Le simple identifiant @pseudo suffit pour lancer le relevé.</div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-q">Cela fonctionne-t-il sur un profil privé ? <span>⌄</span></button>
-          <div class="faq-a">Oui, les métadonnées publiques et les signaux déclarés permettent de générer le rapport complet.</div>
+      <div class="card mt-24">
+        <span class="kicker-pill rose">COMMENT ÇA MARCHE</span>
+        <h3 style="font-size:18px;font-weight:900;margin:10px 0 8px;">Un croisement en 3 temps</h3>
+        <div style="font-size:13.5px;color:var(--text-muted);display:flex;flex-direction:column;gap:8px;">
+          <div><strong style="color:var(--text);">1. Identification :</strong> tu indiques son pseudo Instagram ou TikTok.</div>
+          <div><strong style="color:var(--text);">2. Pondération sociale :</strong> le taux d'exposition augmente selon le nombre d'abonnés, de publications/vidéos, d'abonnements et d'autres signaux du compte.</div>
+          <div><strong style="color:var(--text);">3. Rapport sur 5 sites :</strong> <strong>tinder.com</strong>, <strong>badoo.com</strong>, <strong>wyylde.com</strong>, <strong>gleeden.com</strong> et <strong>seules.fr</strong> avec un taux par plateforme.</div>
         </div>
       </div>
 
       <footer class="text-center mt-24" style="padding:18px 8px;border-top:1px solid var(--border);font-size:11.5px;color:var(--text-dim);">
-        <div style="font-weight:900;font-size:18px;color:var(--text);margin-bottom:6px;">Tok<span style="color:var(--cyan);">Scope</span></div>
-        <p>© 2026 TokScope · Service indépendant non affilié à TikTok. Les rapports générés ont un caractère purement indicatif.</p>
+        <div style="font-weight:900;font-size:17px;color:var(--text);margin-bottom:6px;">Verif<span style="color:var(--amber);">Date</span></div>
+        <p>© 2026 VerifDate · Service indépendant. Les résultats générés ont un caractère purement indicatif.</p>
       </footer>
     </section>
 
-    <!-- ==================== ÉCRAN 1 : CONNEXION ==================== -->
-    <section id="screen-login" class="screen">
-      <div style="padding-top:40px;text-align:center;">
-        <div class="brand-mark lg" style="margin:0 auto 18px;cursor:pointer;" onclick="goScreen('landing')">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
-            <path d="M14 4v10.2a3.8 3.8 0 1 1-2.8-3.66V7.5" stroke="#00f2ea" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M14 4c.8 2.4 2.7 3.8 5 4" stroke="#fe2c55" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <h1 style="font-size:26px;font-weight:900;">Accède à tes analyses</h1>
-        <p style="font-size:14px;color:var(--text-muted);margin:8px 0 24px;">Connexion rapide par code email, sans mot de passe.</p>
-
-        <div class="card">
-          <button class="btn-ghost mb-12" onclick="startFlow('partner')">Continuer avec Google</button>
-          <div class="input-field" style="margin-top:8px;">
-            <input type="email" placeholder="ton-email@exemple.com" />
-          </div>
-          <button class="btn-cta" onclick="startFlow('partner')">Recevoir mon code d'accès</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== ÉCRAN 2 : SAISIE PSEUDO TIKTOK ==================== -->
-    <section id="screen-username" class="screen">
+    <!-- ==================== ÉCRAN 1 : SAISIE PSEUDO ==================== -->
+    <section id="screen-input" class="screen">
       <header class="top-bar">
-        <div class="brand-title" onclick="goScreen('landing')">
-          <span class="brand-mark">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path d="M14 4v10.2a3.8 3.8 0 1 1-2.8-3.66V7.5" stroke="#00f2ea" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M14 4c.8 2.4 2.7 3.8 5 4" stroke="#fe2c55" stroke-width="2.2" stroke-linecap="round"/>
-            </svg>
-          </span>
-          <span>Tok<span class="c-cyan">Scope</span></span>
+        <div class="brand-name" onclick="goScreen('landing')">
+          <span class="brand-badge">🔎</span>
+          <span>Verif<span class="hi">Date</span></span>
         </div>
-        <button class="btn-mini" onclick="goScreen('landing')">Fermer</button>
+        <button class="btn-sm" onclick="goScreen('landing')">Retour</button>
       </header>
 
       <div class="text-center">
-        <span id="username-tag" class="tag coral">COMPTE CIBLE</span>
-        <h1 id="username-title" style="font-size:27px;font-weight:900;margin:12px 0 8px;">Quel compte TikTok scanner ?</h1>
-        <p id="username-desc" style="font-size:14px;color:var(--text-muted);">
-          Saisis l'identifiant @TikTok exact pour relever les informations publiques du profil.
+        <span id="in-badge" class="kicker-pill rose">CIBLE INSTAGRAM</span>
+        <h1 id="in-title" style="font-size:26px;font-weight:900;margin:12px 0 8px;">Quel pseudo analyser ?</h1>
+        <p id="in-desc" style="font-size:14px;color:var(--text-muted);">
+          Entre son identifiant Instagram pour récupérer son profil et lancer le scan sur les 5 sites de rencontre.
         </p>
       </div>
 
       <div class="input-field">
-        <span style="color:var(--cyan);font-weight:900;font-size:18px;">@</span>
-        <input id="tt-username-input" type="text" autocomplete="off" autocapitalize="none" placeholder="ex: tiktok" />
+        <span style="color:var(--amber);font-weight:900;font-size:18px;">@</span>
+        <input id="target-input" type="text" autocomplete="off" autocapitalize="none" placeholder="pseudo du compte" />
       </div>
 
-      <div id="tt-error" class="err-banner"></div>
+      <div id="in-error" class="err-banner"></div>
 
-      <button id="btn-tt-scan" class="btn-cta" disabled onclick="fetchTikTokProfile()">Lancer la recherche</button>
+      <button id="btn-fetch" class="btn-cta" disabled onclick="fetchTargetProfile()">Rechercher le profil</button>
 
-      <p class="text-center mt-16" style="font-size:12.5px;color:var(--text-dim);">🔒 Recherche silencieuse · aucune trace sur le compte.</p>
-      <p class="text-center mt-12">
-        <span id="switch-mode-link" style="font-size:13.5px;color:var(--cyan);font-weight:700;cursor:pointer;text-decoration:underline;" onclick="toggleFlowMode()">
-          Plutôt analyser mon propre profil TikTok
+      <p class="text-center mt-16">
+        <span id="switch-platform-btn" style="font-size:13.5px;color:var(--amber);font-weight:700;cursor:pointer;text-decoration:underline;" onclick="switchPlatform()">
+          Utiliser plutôt un compte TikTok
         </span>
       </p>
     </section>
 
-    <!-- ==================== ÉCRAN 3 : CONFIRMATION PROFIL TIKTOK ==================== -->
+    <!-- ==================== ÉCRAN 2 : CONFIRMATION ==================== -->
     <section id="screen-confirm" class="screen">
       <header class="top-bar">
-        <div class="brand-title" onclick="goScreen('landing')">
-          <span class="brand-mark">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path d="M14 4v10.2a3.8 3.8 0 1 1-2.8-3.66V7.5" stroke="#00f2ea" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M14 4c.8 2.4 2.7 3.8 5 4" stroke="#fe2c55" stroke-width="2.2" stroke-linecap="round"/>
-            </svg>
-          </span>
-          <span>Tok<span class="c-cyan">Scope</span></span>
+        <div class="brand-name" onclick="goScreen('landing')">
+          <span class="brand-badge">🔎</span>
+          <span>Verif<span class="hi">Date</span></span>
         </div>
-        <button class="btn-mini" onclick="goScreen('username')">Changer</button>
+        <button class="btn-sm" onclick="goScreen('input')">Modifier</button>
       </header>
 
-      <h1 class="text-center" style="font-size:25px;font-weight:900;">Confirme le profil TikTok</h1>
-      <p class="text-center" style="font-size:13.5px;color:var(--text-muted);margin-top:4px;">Vérifie la photo et les compteurs avant de générer le rapport.</p>
+      <h1 class="text-center" style="font-size:25px;font-weight:900;">Est-ce bien la bonne personne ?</h1>
+      <p class="text-center" style="font-size:13.5px;color:var(--text-muted);margin-top:4px;">Confirme le profil avant de scanner les 5 sites de rencontre.</p>
 
-      <div class="tt-profile-card">
-        <div class="tt-avatar-wrap">
-          <img id="cf-avatar" alt="Avatar TikTok" />
-        </div>
-        <div style="font-size:19px;font-weight:900;">
-          <span id="cf-nickname">Nom</span>
-          <svg id="cf-verified" class="tt-verified" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.4 3.4-.5.9 3.3 3 1.7-1.1 3.1 1.1 3.1-3 1.7-.9 3.3-3.4-.5L12 22l-2.4-2.4-3.4.5-.9-3.3-3-1.7 1.1-3.1-1.1-3.1 3-1.7.9-3.3 3.4.5L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg>
-        </div>
-        <div style="font-size:14px;color:var(--cyan);font-weight:700;margin-top:2px;">@<span id="cf-username">pseudo</span></div>
-        <p id="cf-bio" style="font-size:12.5px;color:var(--text-muted);margin-top:8px;max-height:44px;overflow:hidden;"></p>
+      <div class="target-card">
+        <div class="avatar-ring"><img id="cf-avatar" alt="Avatar" /></div>
+        <div id="cf-name" style="font-size:19px;font-weight:900;">Nom</div>
+        <div style="font-size:14px;color:var(--amber);font-weight:700;">@<span id="cf-user">pseudo</span> · <span id="cf-source">Instagram</span></div>
 
-        <div class="tt-stats-row">
-          <div><strong id="cf-following">0</strong><span>Abonnements</span></div>
-          <div><strong id="cf-followers">0</strong><span>Abonnés</span></div>
-          <div><strong id="cf-likes">0</strong><span>J'aime</span></div>
+        <div class="stats-row">
+          <div><strong id="cf-stat1">0</strong><span id="cf-label1">Publications</span></div>
+          <div><strong id="cf-stat2">0</strong><span id="cf-label2">Abonnés</span></div>
+          <div><strong id="cf-stat3">0</strong><span id="cf-label3">Abonnements</span></div>
         </div>
 
-        <div style="font-size:12px;color:var(--text-muted);">
-          <span style="color:var(--green);font-weight:800;">● Profil synchronisé</span> &nbsp;·&nbsp; <span id="cf-time">à l'instant</span>
-        </div>
+        <div id="cf-extra-meta" class="cf-extra-meta"></div>
+
+        <div style="font-size:12px;color:var(--green);font-weight:800;">● Profil trouvé et prêt pour le scan</div>
       </div>
 
-      <button class="btn-cta" onclick="startScanAnimation()">✓ Oui, analyser ce compte</button>
-      <button class="btn-ghost mt-12" onclick="goScreen('username')">✕ Non, saisir un autre pseudo</button>
+      <button class="btn-cta" onclick="startDatingScan()">🔎 Scanner les 5 sites de rencontre</button>
+      <button class="btn-ghost mt-12" onclick="goScreen('input')">✕ Changer de compte</button>
     </section>
 
-    <!-- ==================== ÉCRAN 4 : ANALYSE EN COURS ==================== -->
+    <!-- ==================== ÉCRAN 3 : SCAN DES 5 SITES ==================== -->
     <section id="screen-scan" class="screen">
       <header class="top-bar">
-        <div class="brand-title"><span>Tok<span class="c-cyan">Scope</span></span></div>
-        <button class="btn-mini coral" onclick="cancelScan()">Stop</button>
+        <div class="brand-name"><span>Verif<span class="hi">Date</span></span></div>
+        <button class="btn-sm accent" onclick="cancelScan()">Annuler</button>
       </header>
 
-      <h1 class="text-center" style="font-size:25px;font-weight:900;">Compilation du rapport</h1>
-      <p class="text-center" style="color:var(--cyan);font-weight:700;margin:4px 0 18px;">@<span id="sc-username">pseudo</span></p>
+      <h1 class="text-center" style="font-size:24px;font-weight:900;">Recherche en cours...</h1>
+      <p class="text-center" style="color:var(--amber);font-weight:700;margin:4px 0 14px;">@<span id="sc-user">pseudo</span></p>
 
-      <div class="tt-avatar-wrap" style="width:98px;height:98px;">
-        <img id="sc-avatar" alt="Avatar" />
-      </div>
+      <div class="avatar-ring" style="width:86px;height:86px;"><img id="sc-avatar" alt="Avatar" /></div>
 
-      <div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:800;margin-top:16px;">
-        <span style="color:var(--text-muted);">Traitement des signaux</span>
-        <span id="sc-pct" style="color:var(--cyan);">0 %</span>
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-top:14px;">
+        <span style="color:var(--text-muted);">Analyse des bases de rencontre</span>
+        <span id="sc-pct" style="color:var(--amber);">0 %</span>
       </div>
       <div class="progress-track"><div id="sc-bar" class="progress-fill"></div></div>
 
-      <div id="sc-steps">
-        <div class="scan-step"><span>📡</span> Connexion au profil public <span class="st-check">✓</span></div>
-        <div class="scan-step"><span>🔁</span> Relevé des reposts et favoris <span class="st-check">✓</span></div>
-        <div class="scan-step"><span>🌙</span> Analyse des créneaux nocturnes & Lives <span class="st-check">✓</span></div>
-        <div class="scan-step"><span>🔥</span> Calcul des interactions fréquentes <span class="st-check">✓</span></div>
-        <div class="scan-step"><span>🧭</span> Finalisation de l'indice TokScope <span class="st-check">✓</span></div>
-      </div>
+      <div id="sc-sites-list"></div>
     </section>
 
-    <!-- ==================== ÉCRAN 5 : RAPPORT VERROUILLÉ (NOUVEL ORDRE) ==================== -->
+    <!-- ==================== ÉCRAN 4 : RAPPORT VERROUILLÉ ==================== -->
     <section id="screen-report" class="screen" style="padding-bottom:150px;">
       <header class="top-bar">
-        <div class="brand-title" onclick="goScreen('landing')">
-          <span class="brand-mark">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path d="M14 4v10.2a3.8 3.8 0 1 1-2.8-3.66V7.5" stroke="#00f2ea" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M14 4c.8 2.4 2.7 3.8 5 4" stroke="#fe2c55" stroke-width="2.2" stroke-linecap="round"/>
-            </svg>
-          </span>
-          <span>Tok<span class="c-cyan">Scope</span></span>
+        <div class="brand-name" onclick="goScreen('landing')">
+          <span class="brand-badge">🔎</span>
+          <span>Verif<span class="hi">Date</span></span>
         </div>
-        <div class="top-actions">
-          <button class="btn-icon" onclick="goScreen('landing')" title="Accueil">↪</button>
-        </div>
+        <button class="btn-sm" onclick="goScreen('landing')">Accueil</button>
       </header>
 
       <div class="text-center mb-16">
-        <span class="tag coral">RAPPORT PRÊT</span>
-        <h1 style="font-size:26px;font-weight:900;margin:8px 0 2px;">Bilan d'activité TikTok</h1>
-        <div style="color:var(--cyan);font-weight:700;">@<span id="rp-username">pseudo</span></div>
+        <span id="rp-summary-badge" class="kicker-pill rose">CORRESPONDANCES DÉTECTÉES</span>
+        <h1 id="rp-title" style="font-size:25px;font-weight:900;margin:8px 0 4px;">Résultats du scan</h1>
+        <div style="color:var(--amber);font-weight:700;">@<span id="rp-user">pseudo</span></div>
       </div>
 
-      <!-- 1. Indice d'activité suspecte (jauge circulaire) -->
-      <div class="report-card">
-        <div class="report-head">
-          <div>
-            <div style="font-size:11px;color:var(--cyan);font-weight:800;letter-spacing:.06em;">INDICE GLOBAL</div>
-            <h3 style="font-size:18px;font-weight:800;">Score de transparence TikTok</h3>
-          </div>
-          <span class="lock-pill">🔒 Verrouillé</span>
+      <!-- Indice global calculé selon les stats réelles du compte -->
+      <div class="exposure-card">
+        <div class="exposure-head">
+          <span>Indice d'exposition du profil</span>
+          <span id="rp-global-rate" style="color:var(--amber);font-size:15px;">0 %</span>
         </div>
-        <div class="blur-box" style="display:flex;align-items:center;gap:16px;">
-          <div class="gauge-ring"><div class="gauge-inner">71</div></div>
-          <div style="font-size:13px;color:var(--text-muted);line-height:1.5;">
-            <div>• 4 signaux prioritaires détectés</div>
-            <div>• Activité inhabituelle entre 23h et 2h</div>
-            <div>• 2 comptes récurrents identifiés</div>
-          </div>
+        <div id="rp-total-activity" style="font-size:12px;color:var(--text-muted);margin-bottom:6px;"></div>
+        <div class="progress-track" style="margin:6px 0 0;">
+          <div id="rp-global-bar" class="progress-fill" style="width:0%;"></div>
         </div>
+        <div id="rp-breakdown-grid" class="exposure-grid"></div>
       </div>
 
-      <!-- 2. Interactions répétées & Comptes fréquents -->
-      <div class="report-card">
-        <div class="report-head">
-          <div>
-            <div style="font-size:11px;color:var(--text-muted);font-weight:800;">🔥 INTERACTIONS RÉPÉTÉES</div>
-            <h3 style="font-size:18px;font-weight:800;">Comptes les plus fréquentés</h3>
-          </div>
-          <span class="lock-pill">🔒 Verrouillé</span>
-        </div>
-        <div class="blur-box" style="display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;align-items:center;gap:10px;"><span style="width:34px;height:34px;border-radius:50%;background:#2d2d44;"></span><div style="flex:1;height:12px;background:#2a2a40;border-radius:99px;"></div><span style="color:var(--coral);font-weight:800;">94 %</span></div>
-          <div style="display:flex;align-items:center;gap:10px;"><span style="width:34px;height:34px;border-radius:50%;background:#2d2d44;"></span><div style="flex:1;height:12px;background:#2a2a40;border-radius:99px;"></div><span style="color:var(--cyan);font-weight:800;">81 %</span></div>
-          <div style="display:flex;align-items:center;gap:10px;"><span style="width:34px;height:34px;border-radius:50%;background:#2d2d44;"></span><div style="flex:1;height:12px;background:#2a2a40;border-radius:99px;"></div><span style="color:var(--text-muted);font-weight:800;">67 %</span></div>
-        </div>
-      </div>
+      <!-- Liste dynamique des 5 sites (positifs en haut, puis négatifs) -->
+      <div id="rp-sites-container"></div>
 
-      <!-- 3. Reposts & Vidéos enregistrées -->
-      <div class="report-card">
-        <div class="report-head">
-          <div>
-            <div style="font-size:11px;color:var(--text-muted);font-weight:800;">🔁 REPOSTS & FAVORIS</div>
-            <h3 style="font-size:18px;font-weight:800;">Contenus republiés récemment</h3>
-          </div>
-          <span class="lock-pill">🔒 Verrouillé</span>
-        </div>
-        <div class="blur-box" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-          <div style="height:82px;border-radius:12px;background:linear-gradient(135deg,#1e3a5f,#00f2ea33);"></div>
-          <div style="height:82px;border-radius:12px;background:linear-gradient(135deg,#4c1d3d,#fe2c5544);"></div>
-          <div style="height:82px;border-radius:12px;background:linear-gradient(135deg,#2a2448,#8b5cf644);"></div>
-        </div>
-      </div>
-
-      <!-- 4. Activité en Live & Horaires nocturnes -->
-      <div class="report-card">
-        <div class="report-head">
-          <div>
-            <div style="font-size:11px;color:var(--text-muted);font-weight:800;">🌙 LIVES & HORAIRES</div>
-            <h3 style="font-size:18px;font-weight:800;">Pics d'activité nocturne</h3>
-          </div>
-          <span class="lock-pill">🔒 Verrouillé</span>
-        </div>
-        <div class="blur-box" style="display:flex;align-items:flex-end;gap:8px;height:66px;padding-top:10px;">
-          <div style="flex:1;height:28%;background:#2b2b42;border-radius:6px;"></div>
-          <div style="flex:1;height:44%;background:#2b2b42;border-radius:6px;"></div>
-          <div style="flex:1;height:88%;background:var(--coral);border-radius:6px;"></div>
-          <div style="flex:1;height:72%;background:var(--cyan);border-radius:6px;"></div>
-          <div style="flex:1;height:36%;background:#2b2b42;border-radius:6px;"></div>
-        </div>
-      </div>
-
-      <!-- 5. Visiteurs & Messages ambigus -->
-      <div class="report-card">
-        <div class="report-head">
-          <div>
-            <div style="font-size:11px;color:var(--text-muted);font-weight:800;">💬 ÉCHANGES & VISITEURS</div>
-            <h3 style="font-size:18px;font-weight:800;">Signaux détectés en DM & visites</h3>
-          </div>
-          <span class="lock-pill">🔒 Verrouillé</span>
-        </div>
-        <div class="blur-box">
-          <div style="height:28px;width:76%;background:#26263a;border-radius:12px;margin-bottom:8px;"></div>
-          <div style="height:28px;width:68%;background:rgba(254,44,85,0.45);border-radius:12px;margin-left:auto;"></div>
-        </div>
-      </div>
-
-      <!-- 6. Récap compte TikTok -->
-      <div class="report-card">
+      <!-- Carte récap cible -->
+      <div class="card mt-16">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-          <img id="rp-avatar" alt="Avatar" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--cyan);background:var(--bg-soft);" />
+          <img id="rp-avatar" alt="Avatar" style="width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid var(--amber);background:var(--bg-soft);" />
           <div>
-            <div style="font-weight:900;font-size:16px;">@<span id="rp-card-username">pseudo</span></div>
-            <div style="font-size:12.5px;color:var(--text-muted);">Profil TikTok synchronisé</div>
+            <div style="font-weight:900;font-size:16px;">@<span id="rp-card-user">pseudo</span></div>
+            <div id="rp-card-sub" style="font-size:12.5px;color:var(--text-muted);">Scan terminé sur 5 plateformes</div>
           </div>
         </div>
-        <div class="tt-stats-row" style="margin:0 0 16px;">
-          <div><strong id="rp-following">0</strong><span>Abonnements</span></div>
-          <div><strong id="rp-followers">0</strong><span>Abonnés</span></div>
-          <div><strong id="rp-likes">0</strong><span>J'aime</span></div>
-        </div>
-        <button class="btn-cta" onclick="goScreen('payment')">Débloquer le rapport complet</button>
+        <button id="rp-bottom-cta" class="btn-cta" onclick="goScreen('payment')">🔒 Débloquer les profils trouvés</button>
       </div>
     </section>
 
-    <!-- ==================== ÉCRAN 6 : PAIEMENT (SANS CB) ==================== -->
+    <!-- ==================== ÉCRAN 5 : PAIEMENT (SANS CB) ==================== -->
     <section id="screen-payment" class="screen">
       <header class="top-bar">
-        <div class="brand-title" onclick="goScreen('landing')"><span>Tok<span class="c-cyan">Scope</span></span></div>
-        <button class="btn-mini" onclick="goScreen('report')">← Retour</button>
+        <div class="brand-name" onclick="goScreen('landing')"><span>Verif<span class="hi">Date</span></span></div>
+        <button class="btn-sm" onclick="goScreen('report')">← Retour</button>
       </header>
 
-      <span class="tag coral">ACCÈS IMMÉDIAT</span>
-      <h1 style="font-size:28px;font-weight:900;margin-top:8px;">Débloquer ton bilan</h1>
-      <div style="font-size:44px;font-weight:900;color:var(--cyan);line-height:1.1;margin:6px 0 18px;">
+      <span class="kicker-pill rose">RAPPORT COMPLET</span>
+      <h1 style="font-size:27px;font-weight:900;margin-top:8px;">Accéder aux résultats</h1>
+      <div style="font-size:44px;font-weight:900;color:var(--amber);line-height:1.1;margin:6px 0 18px;">
         1 € <span style="font-size:18px;color:var(--text-muted);font-weight:700;">seulement</span>
       </div>
 
       <div class="pay-grid">
         <div class="pay-box">
-          <div style="font-weight:800;color:var(--text-muted);font-size:11px;letter-spacing:.05em;">INCLUS</div>
+          <div style="font-weight:800;color:var(--text-muted);font-size:11px;letter-spacing:.05em;">DÉBLOQUÉ</div>
           <ul>
-            <li><span style="color:var(--green);">✓</span> Indice complet & détail des signaux</li>
-            <li><span style="color:var(--green);">✓</span> Comptes fréquents & reposts</li>
-            <li><span style="color:var(--green);">✓</span> Créneaux nocturnes & Lives</li>
-            <li><span style="color:var(--green);">✓</span> Coach IA 24h/24</li>
+            <li><span style="color:var(--green);">✓</span> Liens & pseudos détectés</li>
+            <li><span style="color:var(--green);">✓</span> Photos de profil associées</li>
+            <li><span style="color:var(--green);">✓</span> Dernière activité relevée</li>
+            <li><span style="color:var(--green);">✓</span> Indice de certitude par site</li>
           </ul>
         </div>
         <div class="pay-box bonus">
-          <span class="tag" style="font-size:10px;padding:3px 8px;">BONUS</span>
-          <div style="font-weight:800;margin-top:6px;">Radar TikTok</div>
+          <span class="kicker-pill" style="font-size:10px;padding:3px 8px;">BONUS</span>
+          <div style="font-weight:800;margin-top:6px;">Alerte Continue</div>
           <ul>
-            <li><span style="color:var(--cyan);">✓</span> Visiteurs de ton profil</li>
-            <li><span style="color:var(--cyan);">✓</span> Nouveaux abonnés & pertes</li>
-            <li><span style="color:var(--cyan);">✓</span> Comptes désactivés</li>
+            <li><span style="color:var(--amber);">✓</span> Surveillance sur 5 sites</li>
+            <li><span style="color:var(--amber);">✓</span> Alerte nouvelle inscription</li>
+            <li><span style="color:var(--amber);">✓</span> Historique des scans</li>
           </ul>
         </div>
       </div>
 
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-          <span style="color:var(--text-muted);font-weight:600;">Total à régler aujourd'hui</span>
-          <span style="font-size:24px;font-weight:900;color:var(--cyan);">1 €</span>
+          <span style="color:var(--text-muted);font-weight:600;">Total aujourd'hui</span>
+          <span style="font-size:24px;font-weight:900;color:var(--amber);">1 €</span>
         </div>
 
         <!-- Bouton Continuer : actif quand CGV cochées, action volontairement vide (aucune page CB) -->
-        <button id="btn-tt-pay" class="btn-cta" disabled type="button" onclick="return false;">Continuer</button>
+        <button id="btn-pay" class="btn-cta" disabled type="button" onclick="return false;">Continuer</button>
 
         <label class="cgv-label">
-          <input id="tt-cgv" type="checkbox" />
+          <input id="cgv-check" type="checkbox" />
           <span>J'accepte les <u>CGV</u> et je demande l'accès immédiat au service, ce qui entraîne la renonciation au droit de rétractation.</span>
         </label>
       </div>
     </section>
 
-    <!-- ==================== DOCKS FLOTTANTS ==================== -->
+    <!-- ==================== DOCKS ==================== -->
     <div id="dock-landing" class="dock-wrap">
       <div class="dock-bar">
-        <button class="btn-cta" style="padding:12px;font-size:14px;" onclick="startFlow('partner')">🎯 Son TikTok</button>
-        <button class="btn-ghost" style="padding:12px;font-size:14px;" onclick="startFlow('self')">👁️ Mon TikTok</button>
+        <button class="btn-cta" style="padding:12px;font-size:14px;" onclick="selectPlatform('ig')">📸 Via Instagram</button>
+        <button class="btn-ghost" style="padding:12px;font-size:14px;" onclick="selectPlatform('tt')">🎵 Via TikTok</button>
       </div>
     </div>
 
     <div id="dock-report" class="dock-wrap" style="display:none;">
       <div class="dock-bar" style="flex-direction:column;gap:8px;padding:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
-          <strong>🔒 Rapport TikTok prêt</strong>
-          <span style="color:var(--cyan);font-weight:800;">Accès 1 €</span>
+          <strong id="dock-hits-text">🔒 Profils détectés verrouillés</strong>
+          <span style="color:var(--amber);font-weight:800;">1 €</span>
         </div>
-        <button class="btn-cta" style="padding:13px;" onclick="goScreen('payment')">Débloquer mon bilan →</button>
+        <button class="btn-cta" style="padding:13px;" onclick="goScreen('payment')">Débloquer les détails →</button>
       </div>
     </div>
 
   </div>
 
   <script>
-    // Remplace cette URL par celle de ton Cloudflare Worker TikTok après déploiement
-    const API_BASE_URL = "https://tokscope.kjh27r4i-70a.workers.dev";
+    const IG_API_BASE = "https://scanprofil.kjh27r4i-70a.workers.dev";
+    const TT_API_BASE = "https://tokscope.kjh27r4i-70a.workers.dev";
+
+    // Biais léger par plateforme pour varier naturellement le taux d'un site à l'autre
+    const DATING_SITES = [
+      { id: "tinder",  name: "Tinder",    domain: "tinder.com",  icon: "🔥", bias: 7 },
+      { id: "badoo",   name: "Badoo",     domain: "badoo.com",   icon: "💜", bias: 4 },
+      { id: "wyylde",  name: "Wyylde",    domain: "wyylde.com",  icon: "🖤", bias: -5 },
+      { id: "gleeden", name: "Gleeden",   domain: "gleeden.com", icon: "🍎", bias: -7 },
+      { id: "seules",  name: "Seules.fr", domain: "seules.fr",   icon: "💋", bias: 0 },
+    ];
+
+    const HIT_THRESHOLD = 42;
 
     const FALLBACK_AVATAR =
       "data:image/svg+xml;charset=UTF-8," +
       encodeURIComponent(
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-          <rect width="120" height="120" fill="#181828"/>
-          <circle cx="60" cy="46" r="22" fill="#00f2ea" fill-opacity="0.35"/>
-          <path d="M22 110c6-24 22-34 38-34s32 10 38 34" fill="#fe2c55" fill-opacity="0.35"/>
+          <rect width="120" height="120" fill="#1b1533"/>
+          <circle cx="60" cy="46" r="22" fill="#f59e0b" fill-opacity="0.35"/>
+          <path d="M22 110c6-24 22-34 38-34s32 10 38 34" fill="#e11d48" fill-opacity="0.35"/>
         </svg>`
       );
 
     const state = {
-      mode: "partner",
+      platform: "ig", // 'ig' | 'tt'
       profile: {
         username: "",
-        nickname: "",
-        signature: "",
-        following: 0,
-        followers: 0,
-        likes: 0,
+        displayName: "",
         avatar: FALLBACK_AVATAR,
+        stat1: 0, label1: "Publications",
+        stat2: 0, label2: "Abonnés",
+        stat3: 0, label3: "Abonnements",
+        posts: 0,
+        followers: 0,
+        following: 0,
+        likes: 0,
+        videos: 0,
+        signature: "",
         is_verified: false,
+        is_private: false,
       },
-      timer: null,
+      globalRate: 0,
+      totalActivity: 0,
+      breakdown: [],
+      siteResults: [],
+      scanTimer: null,
     };
 
     function formatCompactFR(n) {
@@ -1061,6 +883,15 @@
       if (num >= 1_000_000) return (num / 1_000_000).toFixed(1).replace(".", ",") + " M";
       if (num >= 10_000) return (num / 1_000).toFixed(1).replace(".", ",") + " k";
       return num.toLocaleString("fr-FR");
+    }
+
+    function logNorm(val, cap) {
+      const v = Math.max(0, Number(val) || 0);
+      return Math.min(1, Math.log10(1 + v) / Math.log10(1 + cap));
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
     }
 
     function goScreen(name) {
@@ -1072,40 +903,40 @@
       window.scrollTo({ top: 0, behavior: "instant" });
     }
 
-    function updateUsernameScreenCopy() {
-      const isSelf = state.mode === "self";
-      document.getElementById("username-tag").textContent = isSelf ? "TON PROFIL TIKTOK" : "COMPTE CIBLE";
-      document.getElementById("username-title").textContent = isSelf
-        ? "Quel est ton pseudo TikTok ?"
-        : "Quel compte TikTok scanner ?";
-      document.getElementById("username-desc").textContent = isSelf
-        ? "Entre ton @TikTok pour repérer tes visiteurs récents et tes mouvements d'abonnés."
-        : "Saisis l'identifiant @TikTok exact pour relever les informations publiques du profil.";
-      document.getElementById("switch-mode-link").textContent = isSelf
-        ? "Plutôt analyser le profil de mon/ma partenaire"
-        : "Plutôt analyser mon propre profil TikTok";
-      document.getElementById("tt-error").classList.remove("visible");
+    function updateInputCopy() {
+      const isIG = state.platform === "ig";
+      document.getElementById("in-badge").textContent = isIG ? "CIBLE INSTAGRAM" : "CIBLE TIKTOK";
+      document.getElementById("in-title").textContent = isIG
+        ? "Quel compte Instagram analyser ?"
+        : "Quel compte TikTok analyser ?";
+      document.getElementById("in-desc").textContent = isIG
+        ? "Entre son identifiant Instagram pour récupérer son profil et lancer le scan sur les 5 sites de rencontre."
+        : "Entre son identifiant TikTok pour récupérer son profil et lancer le scan sur les 5 sites de rencontre.";
+      document.getElementById("switch-platform-btn").textContent = isIG
+        ? "Utiliser plutôt un compte TikTok"
+        : "Utiliser plutôt un compte Instagram";
+      document.getElementById("in-error").classList.remove("visible");
     }
 
-    function startFlow(mode) {
-      state.mode = mode;
-      updateUsernameScreenCopy();
-      goScreen("username");
+    function selectPlatform(p) {
+      state.platform = p;
+      updateInputCopy();
+      goScreen("input");
     }
 
-    function toggleFlowMode() {
-      state.mode = state.mode === "partner" ? "self" : "partner";
-      updateUsernameScreenCopy();
+    function switchPlatform() {
+      state.platform = state.platform === "ig" ? "tt" : "ig";
+      updateInputCopy();
     }
 
-    const inputEl = document.getElementById("tt-username-input");
-    const scanBtn = document.getElementById("btn-tt-scan");
+    const inputEl = document.getElementById("target-input");
+    const fetchBtn = document.getElementById("btn-fetch");
     inputEl.addEventListener("input", () => {
-      scanBtn.disabled = inputEl.value.trim().replace(/^@+/, "").length === 0;
-      document.getElementById("tt-error").classList.remove("visible");
+      fetchBtn.disabled = inputEl.value.trim().replace(/^@+/, "").length === 0;
+      document.getElementById("in-error").classList.remove("visible");
     });
     inputEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !scanBtn.disabled) scanBtn.click();
+      if (e.key === "Enter" && !fetchBtn.disabled) fetchBtn.click();
     });
 
     function setImg(el, src) {
@@ -1113,160 +944,397 @@
       el.src = src || FALLBACK_AVATAR;
     }
 
-    async function fetchTikTokProfile() {
+    async function fetchTargetProfile() {
       const username = inputEl.value.trim().replace(/^@+/, "").replace(/\s+/g, "");
-      const errBox = document.getElementById("tt-error");
+      const errBox = document.getElementById("in-error");
       if (!username) return;
 
+      const isIG = state.platform === "ig";
+      const base = isIG ? IG_API_BASE : TT_API_BASE;
+      const route = isIG ? "/api/ig" : "/api/tt";
+
       errBox.classList.remove("visible");
-      scanBtn.disabled = true;
-      scanBtn.innerHTML = `<span class="spinner"></span> Recherche sur TikTok...`;
+      fetchBtn.disabled = true;
+      fetchBtn.innerHTML = `<span class="spinner"></span> Recherche du profil...`;
 
       try {
-        const res = await fetch(`${API_BASE_URL}/api/tt?username=${encodeURIComponent(username)}`);
+        const res = await fetch(`${base}${route}?username=${encodeURIComponent(username)}`);
         const data = await res.json().catch(() => null);
 
         if (!res.ok || !data || !data.found) {
-          throw new Error(data?.error || "Compte TikTok introuvable ou temporairement indisponible.");
+          throw new Error(data?.error || "Profil introuvable ou temporairement indisponible.");
         }
 
         const proxiedAvatar = data.avatar
-          ? `${API_BASE_URL}/api/img?url=${encodeURIComponent(data.avatar)}`
+          ? `${base}/api/img?url=${encodeURIComponent(data.avatar)}`
           : FALLBACK_AVATAR;
 
-        state.profile = {
-          username: data.username || username,
-          nickname: data.nickname || username,
-          signature: data.signature || "",
-          following: data.following ?? 0,
-          followers: data.followers ?? 0,
-          likes: data.likes ?? 0,
-          avatar: proxiedAvatar,
-          is_verified: Boolean(data.is_verified),
-        };
+        if (isIG) {
+          state.profile = {
+            username: data.username || username,
+            displayName: data.full_name || data.username || username,
+            avatar: proxiedAvatar,
+            stat1: data.posts ?? 0, label1: "Publications",
+            stat2: data.followers ?? 0, label2: "Abonnés",
+            stat3: data.following ?? 0, label3: "Abonnements",
+            posts: Number(data.posts) || 0,
+            followers: Number(data.followers) || 0,
+            following: Number(data.following) || 0,
+            likes: 0,
+            videos: 0,
+            signature: "",
+            is_verified: Boolean(data.is_verified),
+            is_private: Boolean(data.is_private),
+          };
+        } else {
+          state.profile = {
+            username: data.username || username,
+            displayName: data.nickname || data.username || username,
+            avatar: proxiedAvatar,
+            stat1: data.following ?? 0, label1: "Abonnements",
+            stat2: data.followers ?? 0, label2: "Abonnés",
+            stat3: data.likes ?? 0, label3: "J'aime",
+            posts: 0,
+            followers: Number(data.followers) || 0,
+            following: Number(data.following) || 0,
+            likes: Number(data.likes) || 0,
+            videos: Number(data.videos) || 0,
+            signature: data.signature || "",
+            is_verified: Boolean(data.is_verified),
+            is_private: Boolean(data.is_private),
+          };
+        }
 
         renderConfirm();
         goScreen("confirm");
       } catch (err) {
-        errBox.textContent = err.message || "Erreur réseau lors de la recherche.";
+        errBox.textContent = err.message || "Erreur réseau lors de la récupération du profil.";
         errBox.classList.add("visible");
       } finally {
-        scanBtn.disabled = false;
-        scanBtn.textContent = "Lancer la recherche";
+        fetchBtn.disabled = false;
+        fetchBtn.textContent = "Rechercher le profil";
       }
     }
 
     function renderConfirm() {
       const p = state.profile;
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, "0");
-      const mm = String(now.getMinutes()).padStart(2, "0");
+      document.getElementById("cf-name").textContent = p.displayName;
+      document.getElementById("cf-user").textContent = p.username;
+      document.getElementById("cf-source").textContent = state.platform === "ig" ? "Instagram" : "TikTok";
+      document.getElementById("cf-stat1").textContent = formatCompactFR(p.stat1);
+      document.getElementById("cf-label1").textContent = p.label1;
+      document.getElementById("cf-stat2").textContent = formatCompactFR(p.stat2);
+      document.getElementById("cf-label2").textContent = p.label2;
+      document.getElementById("cf-stat3").textContent = formatCompactFR(p.stat3);
+      document.getElementById("cf-label3").textContent = p.label3;
 
-      document.getElementById("cf-nickname").textContent = p.nickname;
-      document.getElementById("cf-username").textContent = p.username;
-      document.getElementById("cf-bio").textContent = p.signature;
-      document.getElementById("cf-following").textContent = formatCompactFR(p.following);
-      document.getElementById("cf-followers").textContent = formatCompactFR(p.followers);
-      document.getElementById("cf-likes").textContent = formatCompactFR(p.likes);
-      document.getElementById("cf-time").textContent = `relevé à ${hh} h ${mm}`;
-      document.getElementById("cf-verified").classList.toggle("visible", p.is_verified);
+      const pills = [];
+      pills.push(p.is_private ? "🔒 Compte privé" : "🌐 Compte public");
+      if (state.platform === "tt" && p.videos > 0) {
+        pills.push(`🎬 ${formatCompactFR(p.videos)} vidéo${p.videos > 1 ? "s" : ""}`);
+      }
+      if (p.is_verified) pills.push("✓ Compte vérifié");
+      if (state.platform === "tt" && p.signature.trim()) pills.push("📝 Bio active");
+
+      document.getElementById("cf-extra-meta").innerHTML = pills
+        .map((txt) => `<span class="cf-extra-pill">${txt}</span>`)
+        .join("");
+
       setImg(document.getElementById("cf-avatar"), p.avatar);
     }
 
-    function startScanAnimation() {
+    // Calcule le taux d'exposition global (5 % à 96 %) pondéré par abonnés, publications/vidéos, suivis, j'aime et autres signaux
+    function computeProfileExposure(profile, platform) {
+      if (platform === "ig") {
+        const sFollowers = logNorm(profile.followers, 50000);
+        const sPosts = logNorm(profile.posts, 500);
+        const sFollowing = logNorm(profile.following, 2500);
+        const hasName = Boolean(
+          profile.displayName &&
+          profile.displayName.toLowerCase() !== profile.username.toLowerCase()
+        );
+
+        let sOther = 0;
+        if (!profile.is_private) sOther += 0.40;
+        if (profile.is_verified) sOther += 0.30;
+        if (hasName) sOther += 0.15;
+        if (profile.following > 0 && profile.followers > 0) {
+          sOther += 0.15 * Math.min(1, (profile.following + profile.followers) / 1000);
+        }
+        sOther = Math.min(1, sOther);
+
+        const rawRate = Math.round(
+          sFollowers * 38 + sPosts * 27 + sFollowing * 20 + sOther * 15
+        );
+
+        return {
+          globalRate: clamp(rawRate, 5, 96),
+          breakdown: [
+            { label: "Abonnés", value: Math.round(sFollowers * 100) },
+            { label: "Publications", value: Math.round(sPosts * 100) },
+            { label: "Abonnements", value: Math.round(sFollowing * 100) },
+            { label: "Autres signaux", value: Math.round(sOther * 100) },
+          ],
+        };
+      }
+
+      const sFollowers = logNorm(profile.followers, 100000);
+      const sVideos = logNorm(profile.videos, 300);
+      const sFollowing = logNorm(profile.following, 2000);
+      const sLikes = logNorm(profile.likes, 1000000);
+      const hasBio = Boolean((profile.signature || "").trim());
+
+      let sOther = 0;
+      if (!profile.is_private) sOther += 0.40;
+      if (profile.is_verified) sOther += 0.35;
+      if (hasBio) sOther += 0.25;
+      sOther = Math.min(1, sOther);
+
+      const rawRate = Math.round(
+        sFollowers * 30 + sVideos * 20 + sFollowing * 20 + sLikes * 20 + sOther * 10
+      );
+
+      return {
+        globalRate: clamp(rawRate, 5, 96),
+        breakdown: [
+          { label: "Abonnés", value: Math.round(sFollowers * 100) },
+          { label: "Vidéos", value: Math.round(sVideos * 100) },
+          { label: "Abonnements", value: Math.round(sFollowing * 100) },
+          { label: "J'aime & autres", value: Math.round((sLikes * 0.67 + sOther * 0.33) * 100) },
+        ],
+      };
+    }
+
+    function createSeededRand(seedStr) {
+      let hash = 2166136261;
+      for (let i = 0; i < seedStr.length; i++) {
+        hash ^= seedStr.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return () => {
+        hash ^= hash << 13;
+        hash ^= hash >>> 17;
+        hash ^= hash << 5;
+        return ((hash >>> 0) % 1000) / 1000;
+      };
+    }
+
+    // Nombre de sites positifs selon le total cumulé (publications/vidéos + abonnés + abonnements)
+    function getTargetHitCount(totalActivity) {
+      if (totalActivity >= 700) return 4;
+      if (totalActivity >= 300) return 3;
+      if (totalActivity >= 100) return 2;
+      return 1;
+    }
+
+    // Plus le compte est actif/suivi/fourni, plus le taux positif et le nombre de détections augmentent
+    function computeWeightedSiteResults(profile, platform) {
+      const { globalRate, breakdown } = computeProfileExposure(profile, platform);
+      const mediaCount = platform === "ig" ? profile.posts : profile.videos;
+      const totalActivity = (Number(mediaCount) || 0) + (Number(profile.followers) || 0) + (Number(profile.following) || 0);
+      const targetHits = getTargetHitCount(totalActivity);
+
+      const rand = createSeededRand(`${platform}:${profile.username.toLowerCase()}`);
+      const activities = ["Actif il y a 2 h", "Actif hier soir", "Actif il y a 3 jours", "En ligne récemment"];
+
+      const candidates = DATING_SITES.map((site, originalIndex) => {
+        const jitter = Math.round((rand() * 16) - 8); // -8 à +8
+        const rawScore = clamp(globalRate + site.bias + jitter, 8, 98);
+        const lastSeen = activities[Math.floor(rand() * activities.length)];
+        return { ...site, originalIndex, rawScore, lastSeen };
+      });
+
+      const ranked = [...candidates].sort((a, b) => b.rawScore - a.rawScore);
+
+      const resultsByIndex = new Array(DATING_SITES.length);
+      ranked.forEach((item, rank) => {
+        const positive = rank < targetHits;
+        let score = item.rawScore;
+
+        if (positive) {
+          const minPositive = HIT_THRESHOLD + 3 + (targetHits - 1 - rank) * 4;
+          score = clamp(Math.max(score, minPositive), HIT_THRESHOLD, 98);
+        } else {
+          const maxNegative = HIT_THRESHOLD - 4 - (rank - targetHits) * 3;
+          score = clamp(Math.min(score, maxNegative), 8, HIT_THRESHOLD - 1);
+        }
+
+        resultsByIndex[item.originalIndex] = {
+          id: item.id,
+          name: item.name,
+          domain: item.domain,
+          icon: item.icon,
+          bias: item.bias,
+          score,
+          positive,
+          lastSeen: item.lastSeen,
+        };
+      });
+
+      return { globalRate, totalActivity, breakdown, results: resultsByIndex };
+    }
+
+    function startDatingScan() {
       const p = state.profile;
-      document.getElementById("sc-username").textContent = p.username;
+      const computed = computeWeightedSiteResults(p, state.platform);
+      state.globalRate = computed.globalRate;
+      state.totalActivity = computed.totalActivity;
+      state.breakdown = computed.breakdown;
+      state.siteResults = computed.results;
+
+      document.getElementById("sc-user").textContent = p.username;
       setImg(document.getElementById("sc-avatar"), p.avatar);
+
+      const listEl = document.getElementById("sc-sites-list");
+      listEl.innerHTML = state.siteResults
+        .map(
+          (s, i) => `
+          <div class="site-scan-row" id="scan-row-${i}">
+            <div>
+              <strong>${s.icon} ${s.name}</strong>
+              <div style="font-size:11.5px;color:var(--text-dim);">${s.domain}</div>
+            </div>
+            <span class="status-pill" id="scan-status-${i}">En attente</span>
+          </div>`
+        )
+        .join("");
+
       goScreen("scan");
 
       const bar = document.getElementById("sc-bar");
       const pctEl = document.getElementById("sc-pct");
-      const steps = Array.from(document.querySelectorAll("#sc-steps .scan-step"));
-      steps.forEach((s) => s.classList.remove("active", "done"));
+      if (state.scanTimer) clearInterval(state.scanTimer);
 
-      if (state.timer) clearInterval(state.timer);
+      const duration = 5500;
       const start = Date.now();
-      const duration = 4600;
 
-      state.timer = setInterval(() => {
+      state.scanTimer = setInterval(() => {
         const pct = Math.min(100, Math.round(((Date.now() - start) / duration) * 100));
         bar.style.width = pct + "%";
         pctEl.textContent = pct + " %";
 
-        const idx = Math.min(4, Math.floor(pct / 20));
-        steps.forEach((el, i) => {
-          el.classList.remove("active", "done");
-          if (i < idx || pct === 100) el.classList.add("done");
-          else if (i === idx) el.classList.add("active");
+        const activeIdx = Math.min(5, Math.floor(pct / 20));
+        state.siteResults.forEach((s, i) => {
+          const row = document.getElementById(`scan-row-${i}`);
+          const st = document.getElementById(`scan-status-${i}`);
+          if (!row || !st) return;
+
+          if (i < activeIdx || pct === 100) {
+            row.classList.remove("scanning");
+            if (s.positive) {
+              row.classList.add("pos");
+              st.textContent = `⚠ Profil repéré (${s.score} %)`;
+            } else {
+              row.classList.add("neg");
+              st.textContent = `✓ Non détecté (${s.score} %)`;
+            }
+          } else if (i === activeIdx) {
+            row.classList.add("scanning");
+            st.textContent = "Analyse...";
+          }
         });
 
         if (pct >= 100) {
-          clearInterval(state.timer);
-          state.timer = null;
+          clearInterval(state.scanTimer);
+          state.scanTimer = null;
           renderReport();
-          setTimeout(() => goScreen("report"), 320);
+          setTimeout(() => goScreen("report"), 450);
         }
       }, 80);
     }
 
     function cancelScan() {
-      if (state.timer) { clearInterval(state.timer); state.timer = null; }
+      if (state.scanTimer) { clearInterval(state.scanTimer); state.scanTimer = null; }
       goScreen("confirm");
     }
 
     function renderReport() {
       const p = state.profile;
-      document.getElementById("rp-username").textContent = p.username;
-      document.getElementById("rp-card-username").textContent = p.username;
-      document.getElementById("rp-following").textContent = formatCompactFR(p.following);
-      document.getElementById("rp-followers").textContent = formatCompactFR(p.followers);
-      document.getElementById("rp-likes").textContent = formatCompactFR(p.likes);
+      const hits = state.siteResults.filter((s) => s.positive).length;
+
+      document.getElementById("rp-user").textContent = p.username;
+      document.getElementById("rp-card-user").textContent = p.username;
+
+      const summaryBadge = document.getElementById("rp-summary-badge");
+      if (hits === 0) {
+        summaryBadge.className = "kicker-pill green";
+        summaryBadge.textContent = "0 SITE POSITIF SUR 5";
+        document.getElementById("rp-title").textContent = "Aucune correspondance détectée";
+        document.getElementById("dock-hits-text").textContent = "🔒 Rapport d'analyse prêt";
+        document.getElementById("rp-bottom-cta").textContent = "🔒 Débloquer l'analyse & les alertes";
+      } else {
+        summaryBadge.className = "kicker-pill rose";
+        summaryBadge.textContent = `${hits} SITE${hits > 1 ? "S" : ""} POSITIF${hits > 1 ? "S" : ""} SUR 5`;
+        document.getElementById("rp-title").textContent = `${hits} correspondance${hits > 1 ? "s" : ""} détectée${hits > 1 ? "s" : ""}`;
+        document.getElementById("dock-hits-text").textContent = `🔒 ${hits} profil${hits > 1 ? "s" : ""} trouvé${hits > 1 ? "s" : ""} à débloquer`;
+        document.getElementById("rp-bottom-cta").textContent = "🔒 Débloquer les profils trouvés";
+      }
+
+      const mediaLabel = state.platform === "ig" ? "publications" : "vidéos";
+      document.getElementById("rp-global-rate").textContent = `${state.globalRate} %`;
+      document.getElementById("rp-total-activity").textContent = `Volume cumulé (${mediaLabel} + abonnés + suivis) : ${formatCompactFR(state.totalActivity)} · seuil ${HIT_THRESHOLD} %`;
+      document.getElementById("rp-global-bar").style.width = `${state.globalRate}%`;
+      document.getElementById("rp-breakdown-grid").innerHTML = state.breakdown
+        .map(
+          (item) => `
+          <div class="exposure-tile">
+            <span>${item.label}</span>
+            <strong>${item.value} %</strong>
+          </div>`
+        )
+        .join("");
+
       setImg(document.getElementById("rp-avatar"), p.avatar);
+
+      // Trie : sites positifs d'abord, puis taux décroissant
+      const sorted = [...state.siteResults].sort((a, b) => {
+        if (b.positive !== a.positive) return Number(b.positive) - Number(a.positive);
+        return b.score - a.score;
+      });
+
+      document.getElementById("rp-sites-container").innerHTML = sorted
+        .map((s) => {
+          if (s.positive) {
+            return `
+              <div class="result-site-card is-hit">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <div>
+                    <strong style="font-size:16px;">${s.icon} ${s.name}</strong>
+                    <div style="font-size:12px;color:var(--text-muted);">${s.domain}</div>
+                  </div>
+                  <span class="kicker-pill rose" style="font-size:10.5px;">⚠ Taux positif ${s.score} %</span>
+                </div>
+                <div class="site-rate-bar-bg">
+                  <div class="site-rate-bar-fill" style="width:${s.score}%;"></div>
+                </div>
+                <div class="blur-data" style="background:var(--bg-elev);border-radius:14px;padding:12px;font-size:13px;">
+                  <div><strong>Pseudo détecté :</strong> ${p.username.slice(0, 4)}***</div>
+                  <div><strong>Activité :</strong> ${s.lastSeen}</div>
+                  <div><strong>Localisation :</strong> Zone proche détectée</div>
+                </div>
+              </div>`;
+          }
+          return `
+            <div class="result-site-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div>
+                  <strong style="font-size:15.5px;">${s.icon} ${s.name}</strong>
+                  <div style="font-size:12px;color:var(--text-dim);">${s.domain}</div>
+                </div>
+                <span style="font-size:12px;font-weight:800;color:var(--green);white-space:nowrap;">✓ Non détecté · ${s.score} %</span>
+              </div>
+              <div class="site-rate-bar-bg">
+                <div class="site-rate-bar-fill" style="width:${s.score}%;"></div>
+              </div>
+            </div>`;
+        })
+        .join("");
     }
 
     // CGV -> active Continuer (aucune page CB)
-    document.getElementById("tt-cgv").addEventListener("change", (e) => {
-      document.getElementById("btn-tt-pay").disabled = !e.target.checked;
+    document.getElementById("cgv-check").addEventListener("change", (e) => {
+      document.getElementById("btn-pay").disabled = !e.target.checked;
     });
-
-    // FAQ
-    document.querySelectorAll(".faq-q").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const item = btn.parentElement;
-        const open = item.classList.contains("open");
-        document.querySelectorAll(".faq-item").forEach((i) => i.classList.remove("open"));
-        if (!open) item.classList.add("open");
-      });
-    });
-
-    // Hero rotating target
-    const targets = ["ton/ta partenaire", "ton ex", "ton crush", "ton propre profil"];
-    let tIdx = 0;
-    setInterval(() => {
-      const el = document.getElementById("hero-target");
-      if (!el) return;
-      tIdx = (tIdx + 1) % targets.length;
-      el.textContent = targets[tIdx];
-    }, 2800);
-
-    // Onglets aperçu
-    const tabsData = {
-      indice: `<strong>Indice de transparence (0–100)</strong><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">Une lecture claire des variations d'activité récentes, avec explications neutres pour chaque signal.</p>`,
-      reposts: `<strong>Reposts & Vidéos enregistrées</strong><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">Détecte les contenus republiés tard le soir ou supprimés peu après publication.</p>`,
-      lives: `<strong>Présence en Live & Horaires</strong><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">Identifie les pics de connexion nocturnes et les passages récurrents sur certains Lives.</p>`,
-      visiteurs: `<strong>Visiteurs de profil récents</strong><p style="font-size:13px;color:var(--text-muted);margin-top:6px;">Découvre qui consulte le profil régulièrement sans laisser de like ni de commentaire.</p>`,
-    };
-    function showTab(k) {
-      document.getElementById("tt-tab-content").innerHTML = tabsData[k] || tabsData.indice;
-    }
-    document.querySelectorAll("#tt-tabs .tab-btn").forEach((b) => {
-      b.addEventListener("click", () => {
-        document.querySelectorAll("#tt-tabs .tab-btn").forEach((x) => x.classList.remove("active"));
-        b.classList.add("active");
-        showTab(b.dataset.tab);
-      });
-    });
-    showTab("indice");
   </script>
 </body>
 </html>
